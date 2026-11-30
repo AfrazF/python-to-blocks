@@ -135,16 +135,11 @@ one block.
 - `collectWaitCall` has a numeric gate; non-numeric falls back to the await wrapper.
 - `collectPrintCall` accepts one positional arg; **multi-arg falls through to `pybricks_call`**,
   not raw — `run.py` contains `print("Mission error:", e)`.
-- `collectVariableBlock` classifies RHS as `Number` / `String` / `Boolean`; anything else
-  <<<<<<< HEAD
-  (identifier, call, expression) returns `undefined` from `collectValueReporter` and the whole
-  assignment falls to raw. The variable block is never emitted for non-literal RHS.
+- `collectVariableBlock` maps literal RHS values (`Number` / `String` / `Boolean`) to value
+  reporter descriptors; a non-literal RHS (identifier, call, expression) falls to raw code.
 - Value children (`pybricks_number`, `pybricks_string`, `pybricks_boolean`) are connected via
   `descriptor.inputs` and materialised by `materializeInputs`. `setShadow(true)` is called on
   each connected value child so Zelos uses compressed shadow geometry (`r=16/h=32`).
-  =======
-  (identifier, call, expression) is expected to fall to raw until call/variable reporters exist.
-  > > > > > > > 4a5b045ca6cf87af238f74706b93a258375e05f7
 - `collectColorSensorRead` handles the variable form only; `hub.port.X.device.*` is deferred to v2e.
 - `multitask` uses `loadExtraState({ taskCount })` **before** `initSvg()`.
 - Mutators are removed after load with `block.removeIcon(Blockly.icons.IconType.MUTATOR)` —
@@ -178,8 +173,10 @@ one block.
 ## 9. Testing and acceptance
 
 - `src/acceptance.test.ts` is the product contract: raw-block counts per fixture.
-- **Baselines:** `robot.py = 0`, `exampleattach.py = 0`, `run.py = 0`, `main.py = 1`
-  (the tuple-unpacking55 hub light · #56 colour sensor · #57 print · #58 wait · #59 variables · #62 value slots. assignment, deferred to Step 38.5).
+- **Current acceptance limits:** `robot.py = 0`, `exampleattach.py = 0`, `main.py <= 7`,
+  `run.py <= 3` (`BASELINE_MAIN` / `BASELINE_RUN` in `src/acceptance.test.ts`). The latest
+  run produced exactly 0, 0, 7, and 3 raw blocks respectively. The older v1.5 target of
+  `main.py = 1` and `run.py = 0` is not the current v2b acceptance baseline.
 - Baselines may **rise** when a step honestly refuses to render something it cannot represent.
   Record the delta and the reason in the roadmap. Never lower a baseline to hide a regression.
 - Every new block gets a test: the cheapest places are `src/walk.test.ts` (descriptor assertions
@@ -204,7 +201,7 @@ v2b.2b.a/b/c · c-fix-a/b/c · d.2 (hub light) · d.3 (colour sensor) · d.4 (wa
 d.5 (variable name fields) · v2b.2c.a (print) · v2b.2b.e (value slots + reporters).
 
 **Latest merged PRs:** #54 colour pill · #55 hub light · #56 colour sensor · #57 print ·
-#58 wait · #59 variables · #62 value slots.
+#58 wait · #59 variables · #62 value slots · #63 post-merge docs · #64 Copilot-agent migration.
 
 ### Immediate next action — v2b.2b.e.1 (code)
 
@@ -257,5 +254,5 @@ When updating `project-context.md` after a merge:
 
 - ✅ Update §7 (walker conventions), §8 (fragile code), §9 (baselines), §11 (status).
 - ❌ Do NOT edit §1 (non-negotiables), §12 (locked decisions), §13 (human preferences).
-- ❌ Do NOT edit `.kiro/agents/copilot-planner.md` — that file is human-owned.
+- ❌ Do NOT edit `.github/agents/copilot-planner.agent.md` — that file is human-owned.
 - If a fact in §1–§6 or §12–§13 looks stale, say so and stop. Do not fix it.
