@@ -35,7 +35,7 @@ Editing is gated behind `?editable=1`. **The default on `main` is read-only, alw
 ## 2. Stack and commands
 
 - TypeScript, Vite, **Blockly 13** (Zelos), Monaco (API entry only), `@lezer/python`, `@blockly/continuous-toolbox`, Vitest
-- `npm run test` — currently **8 files / 38 tests**, all green
+- `npm run test` — currently **8 files / 40 tests**, all green
 - `npm run build` — `tsc` + Vite, writes `dist/index.html` (~3.9 MB)
 - `tsc` runs with `noUnusedLocals` / `noUnusedParameters` — an unused import fails the build even when tests pass
 
