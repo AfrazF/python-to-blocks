@@ -56,7 +56,7 @@ If either command fails on a clean checkout, STOP. Report the failure and do not
 
 ## Read-only is v1.1.0 — v2 uses a feature flag, not a separate branch
 
-`src/blockly.ts` sets `readOnly: true`. `src/editor.ts` sets `readOnly: true, domReadOnly: true`. **This remains the default on `main` throughout v2 development.**
+`src/blockly.ts` and `src/editor.ts` set their read-only options from `!isEditable`. **Read-only remains the default on `main` throughout v2 development; only `?editable=1` enables editing.**
 
 v2 (editable blocks) is gated behind a URL parameter: `?editable=1`. When the param is present, the app:
 

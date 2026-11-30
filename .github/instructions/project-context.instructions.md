@@ -35,7 +35,7 @@ Editing is gated behind `?editable=1`. **The default on `main` is read-only, alw
 ## 2. Stack and commands
 
 - TypeScript, Vite, **Blockly 13** (Zelos), Monaco (API entry only), `@lezer/python`, `@blockly/continuous-toolbox`, Vitest
-- `npm run test` — currently **8 files / 33 tests**, all green
+- `npm run test` — currently **8 files / 38 tests**, all green
 - `npm run build` — `tsc` + Vite, writes `dist/index.html` (~3.9 MB)
 - `tsc` runs with `noUnusedLocals` / `noUnusedParameters` — an unused import fails the build even when tests pass
 
@@ -111,17 +111,16 @@ and raised the text baseline on all 10+ existing call sites. New shapes get new 
 ## 6. Block inventory (shipped)
 
 Setup hat · task · function · call · method_call · await · multitask · import / import_as ·
-var_reporter (broken, see v2d.6b) · var_declare · var_set · comment · pass · raw_code ·
+var_reporter (fixed-name placeholder; redesign is planned for v2d.6b) · var_declare · var_set · comment · pass · raw_code ·
 hub · motor_setup · drivebase_setup · drive_move · drive_reset · drive_use_gyro · drive_configure ·
-motor_run · motor_reset_angle · motor_stop · for · while · if / if_else · try_except · return ·
-raise · hub_display_icon / \_char / \_number / \_off · wait · print · hub_light ·
-<<<<<<< HEAD
+`pybricks_motor_run` (one block for `run_target`, `run_angle`, and `run_until_stalled`) ·
+motor_reset_angle · motor_stop · for · while · if / if_else · try_except · return · raise ·
+hub_display_icon / \_char / \_number / \_off · wait · print · hub_light ·
 color_sensor_setup · color_sensor_color / \_reflection / \_ambient · colour ·
-number (shadow only) · string · boolean
-=======
-color_sensor_setup · color_sensor_color / \_reflection / \_ambient · colour
+`pybricks_number` (shadow reporter) · `pybricks_string` · `pybricks_boolean`.
 
-> > > > > > > 4a5b045ca6cf87af238f74706b93a258375e05f7
+Internal/test registrations also include the multitask mutator container/item and
+`pybricks_test_fields`.
 
 **Toolbox** uses `kind: "label"` sub-headers inside categories — never a new top-level category for
 one block.
@@ -224,17 +223,17 @@ Post-merge, Kiro Crew opens a separate `chore/docs-<step>` branch, updates ROADM
 
 ## 12. Locked decisions and deferrals
 
-| Decision                                                                                                                             | Where                        |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| Variable default slot = **new white-pill number shadow**, not `math_number`; shadow-only, no toolbox entry                           | v2b.2b.e                     |
-| String reporter = Data green `#00cc99`, toolbox Operators → Text                                                                     | v2b.2b.e                     |
-| Boolean reporter = Logic green `#21a176`, toolbox Operators → Logic; stock `logic_boolean` stays visible until v2b.2c.e              | v2b.2b.e                     |
-| `pybricks_var_reporter` is **out of spec** (fixed NAME, forced pink). Not wired into slots. Rebuild = v2d.6b                         | v2d.6b                       |
-| Import MODULE/NAME pill dropdowns (a static table would be hardcoded) → **v3**                                                       | v3                           |
-| Block icons, real SVG quotes, real separators → **v2d.1**                                                                            | v2d.1                        |
-| `hub.port.X.device.*` reads and the `detectable_colors` setter → **v2e**                                                             | v2e                          |
-| Control-flow conditions become `input_value` with hexagonal booleans (Scratch/SPIKE convention) and `check: null` so numbers connect | future step, decision locked |
-| `print(x)` and `print("x")` currently render identically; v2b.4 must disambiguate via the resolved table                             | v2b.4                        |
+| Decision                                                                                                                                         | Where                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| Variable default slot = **new white-pill number shadow**, not `math_number`; shadow-only, no toolbox entry                                       | v2b.2b.e                     |
+| String reporter = Data green `#00cc99`, toolbox Operators → Text                                                                                 | v2b.2b.e                     |
+| Boolean reporter = Logic green `#21a176`, toolbox Operators → Logic; the toolbox uses `pybricks_boolean` and does not list stock `logic_boolean` | v2b.2b.e                     |
+| `pybricks_var_reporter` is **out of spec** (fixed NAME, forced pink). Not wired into slots. Rebuild = v2d.6b                                     | v2d.6b                       |
+| Import MODULE/NAME pill dropdowns (a static table would be hardcoded) → **v3**                                                                   | v3                           |
+| Block icons, real SVG quotes, real separators → **v2d.1**                                                                                        | v2d.1                        |
+| `hub.port.X.device.*` reads and the `detectable_colors` setter → **v2e**                                                                         | v2e                          |
+| Control-flow conditions become `input_value` with hexagonal booleans (Scratch/SPIKE convention) and `check: null` so numbers connect             | future step, decision locked |
+| `print(x)` and `print("x")` currently render identically; v2b.4 must disambiguate via the resolved table                                         | v2b.4                        |
 
 ## 13. Human preferences (learned the hard way)
 

@@ -74,6 +74,9 @@ let currentResolvedTable: import("./resolve").ResolvedTable | undefined;
 // viewer: no block dragging, no typing in Monaco, no badge.
 const isEditable =
   new URLSearchParams(window.location.search).get("editable") === "1";
+const REVERSE_SYNC_DEBOUNCE_MS = 50;
+const MIN_EDITOR_WIDTH_PX = 240;
+const MAX_EDITOR_WIDTH_RATIO = 0.6;
 
 type CanvasControlAction = "zoom-in" | "zoom-out" | "zoom-fit" | "toggle-sound";
 
@@ -894,7 +897,7 @@ function startWorkspace(): void {
       } else {
         clearBlockHighlight();
       }
-    }, 50);
+    }, REVERSE_SYNC_DEBOUNCE_MS);
   });
 
   const themeToggleButton = document.getElementById(
@@ -924,8 +927,11 @@ function startWorkspace(): void {
 
   const onSplitterMouseMove = (event: MouseEvent) => {
     const width = Math.max(
-      240,
-      Math.min(window.innerWidth * 0.6, window.innerWidth - event.clientX),
+      MIN_EDITOR_WIDTH_PX,
+      Math.min(
+        window.innerWidth * MAX_EDITOR_WIDTH_RATIO,
+        window.innerWidth - event.clientX,
+      ),
     );
     editorContainer.style.width = `${width}px`;
     editor.layout();

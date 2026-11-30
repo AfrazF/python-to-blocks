@@ -7,13 +7,23 @@ import {
 } from "@blockly/continuous-toolbox";
 import { pybricksTheme } from "./theme";
 
+const TOOLBOX_RAIL_WIDTH_PX = 62;
+const FLYOUT_WIDTH_PX = 250;
+const CATEGORY_SCROLL_THRESHOLD = 0.5;
+const GRID_SPACING_PX = 20;
+const GRID_DOT_LENGTH_PX = 3;
+const INITIAL_WORKSPACE_SCALE = 0.9;
+
 // v2b.2 step 2: force the Scratch / SPIKE Prime rail and flyout widths.
 class CustomMetrics extends ContinuousMetrics {
   override getToolboxMetrics() {
-    return { ...super.getToolboxMetrics(), width: 62 };
+    return { ...super.getToolboxMetrics(), width: TOOLBOX_RAIL_WIDTH_PX };
   }
   override getFlyoutMetrics(getWorkspaceCoordinates = false) {
-    return { ...super.getFlyoutMetrics(getWorkspaceCoordinates), width: 250 };
+    return {
+      ...super.getFlyoutMetrics(getWorkspaceCoordinates),
+      width: FLYOUT_WIDTH_PX,
+    };
   }
 }
 
@@ -30,7 +40,7 @@ class CustomFlyout extends ContinuousFlyout {
   }
 
   override getWidth(): number {
-    return 250;
+    return FLYOUT_WIDTH_PX;
   }
 
   private correctCategorySelectionAfterScroll(): void {
@@ -69,7 +79,8 @@ class CustomFlyout extends ContinuousFlyout {
             item.getName(),
           );
           return (
-            categoryPosition !== null && position + 0.5 >= categoryPosition
+            categoryPosition !== null &&
+            position + CATEGORY_SCROLL_THRESHOLD >= categoryPosition
           );
         });
 
@@ -225,8 +236,8 @@ export function createWorkspace(
         }
       : undefined,
     grid: {
-      spacing: 20,
-      length: 3,
+      spacing: GRID_SPACING_PX,
+      length: GRID_DOT_LENGTH_PX,
       colour: "#ccc",
       snap: false,
     },
@@ -235,7 +246,7 @@ export function createWorkspace(
       // controls mounted in main.ts (top-right of the canvas).
       controls: false,
       wheel: true,
-      startScale: 0.9,
+      startScale: INITIAL_WORKSPACE_SCALE,
     },
     move: {
       scrollbars: true,
