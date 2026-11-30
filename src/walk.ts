@@ -3,7 +3,7 @@ import { parser } from "@lezer/python";
 import type { ResolvedTable } from "./resolve";
 import { FieldWhiteInPill } from "./fields/FieldWhiteInPill";
 import { COLOUR_MAP } from "./fields/colourUtils";
-import { configureSuffixes } from "./blocks/driveBase";
+import { configureUnits } from "./blocks/driveBase";
 
 // Re-exported so tests can parse fixtures without importing @lezer directly.
 export { parser };
@@ -502,38 +502,55 @@ function getCallArgumentNodes(argumentList: ParseNode): ParseNode[] {
   return positional;
 }
 
-/**
- * Fills one value input of a descriptor. A known variable becomes a reporter
- * chip; anything else is kept as raw text for the input's shadow block.
- */
-function applyArgument(
-  descriptor: BlockDescriptor,
-  inputName: string,
-  argument: Argument | undefined,
+function collectNumericUnitReporter(
+  argument: Argument,
   resolved: ResolvedTable,
-  fallback?: string,
-): void {
-  const text = argument?.text.trim() ?? fallback;
-  if (text === undefined) {
-    return;
+  unit: string,
+): BlockDescriptor | undefined {
+  const text = argument.text.trim();
+  const range = {
+    sourceStart: argument.start,
+    sourceEnd: argument.end,
+  };
+
+  if (/^-?\d+(\.\d+)?$/.test(text)) {
+    return {
+      type: "pybricks_number_unit",
+      fields: { NUM: text },
+      extraState: { unit },
+      ...range,
+    };
   }
 
   const entry = resolved[text];
   if (entry && (entry.kind === "variable" || entry.objectKind)) {
-    descriptor.inputs ??= {};
-    descriptor.inputs[inputName] = [
-      {
-        type: "pybricks_var_reporter",
-        fields: { NAME: text },
-        sourceStart: argument?.start ?? descriptor.sourceStart,
-        sourceEnd: argument?.end ?? descriptor.sourceEnd,
-      },
-    ];
-    return;
+    return {
+      type: "pybricks_var_reporter",
+      fields: { NAME: text },
+      ...range,
+    };
   }
 
-  descriptor.fields ??= {};
-  descriptor.fields[inputName] = text;
+  return undefined;
+}
+
+function applyNumericUnitArgument(
+  descriptor: BlockDescriptor,
+  inputName: string,
+  argument: Argument | undefined,
+  resolved: ResolvedTable,
+  unit: string,
+): boolean {
+  if (!argument) {
+    return true;
+  }
+  const reporter = collectNumericUnitReporter(argument, resolved, unit);
+  if (!reporter) {
+    return false;
+  }
+  descriptor.inputs ??= {};
+  descriptor.inputs[inputName] = [reporter];
+  return true;
 }
 
 function getFunctionResolvedTable(
@@ -727,19 +744,29 @@ function collectMotorBlock(
   args: Record<string, Argument | undefined>,
   resolved: ResolvedTable,
   node: ParseNode,
-): BlockDescriptor {
+): BlockDescriptor | undefined {
   const descriptor: BlockDescriptor = {
     type,
     fields: { ...fields },
     sourceStart: node.from,
     sourceEnd: node.to,
   };
-  // The numeric slots are plain text fields now (field_white_in_pill), so the
-  // parsed text goes straight into `fields` — no shadow block to build.
+
+  const units: Record<string, string> =
+    type === "pybricks_motor_run"
+      ? { SPEED: "°/s", VALUE: "°", DUTY: "%" }
+      : { VALUE: "°" };
   for (const [inputName, argument] of Object.entries(args)) {
-    const text = argument?.text.trim();
-    if (text !== undefined && text !== "") {
-      descriptor.fields![inputName] = text;
+    if (
+      !applyNumericUnitArgument(
+        descriptor,
+        inputName,
+        argument,
+        resolved,
+        units[inputName],
+      )
+    ) {
+      return undefined;
     }
   }
   // The MOTOR pill dropdown lists the motors resolved for this file.
@@ -772,6 +799,14 @@ function readCallExpression(
   }
 
   return callee && argumentList ? { callee, argumentList } : undefined;
+}
+
+function isWaitCall(source: string, node: ParseNode): boolean {
+  const call = readCallExpression(node);
+  return (
+    call?.callee.type.name === "VariableName" &&
+    source.slice(call.callee.from, call.callee.to) === "wait"
+  );
 }
 
 /** Drops the leading `#` from every line of a comment node. */
@@ -852,15 +887,13 @@ function collectWaitCall(
   source: string,
   expression: ParseNode,
   callExpression: ParseNode,
+  resolved: ResolvedTable,
 ): BlockDescriptor | undefined {
-  const call = readCallExpression(callExpression);
-  if (call?.callee.type.name !== "VariableName") {
-    return undefined;
-  }
-  if (source.slice(call.callee.from, call.callee.to) !== "wait") {
+  if (!isWaitCall(source, callExpression)) {
     return undefined;
   }
 
+  const call = readCallExpression(callExpression)!;
   const { positional, keywords } = getCallArgumentValues(
     source,
     call.argumentList,
@@ -871,17 +904,14 @@ function collectWaitCall(
     return undefined;
   }
 
-  // The TIME field is a `FieldNumber`, which silently coerces `x` to 0. Rather
-  // than show a wrong number, only accept a numeric literal and let anything
-  // else fall through to raw code. Value inputs that accept reporters arrive
-  // with the v2b.2b.e shadow migration.
-  if (!/^-?\d+(\.\d+)?$/.test(positional[0].text)) {
+  const reporter = collectNumericUnitReporter(positional[0], resolved, "ms");
+  if (!reporter) {
     return undefined;
   }
 
   return {
     type: "pybricks_wait",
-    fields: { TIME: positional[0].text },
+    inputs: { TIME: [reporter] },
     sourceStart: expression.from,
     sourceEnd: expression.to,
   };
@@ -1188,7 +1218,17 @@ function collectDriveSettingsBlocks(
     sourceStart: expression.from,
     sourceEnd: expression.to,
   };
-  applyArgument(descriptor, "VALUE", argument, resolved);
+  if (
+    !applyNumericUnitArgument(
+      descriptor,
+      "VALUE",
+      argument,
+      resolved,
+      configureUnits[whatByKeyword[keyword]],
+    )
+  ) {
+    return [rawDescriptor(source, expression)];
+  }
   descriptor.extraState = { drivebases: getDriveBaseNames(resolved) };
   return [descriptor];
 }
@@ -1207,9 +1247,17 @@ function collectExpression(
     // Matching the literal name is enough for v1.75.5 — the fixtures only ever
     // call `wait` from `pybricks.tools`, so module resolution is not worth the
     // extra machinery here.
-    const waitDescriptor = collectWaitCall(source, expression, innerExpression);
+    const waitDescriptor = collectWaitCall(
+      source,
+      expression,
+      innerExpression,
+      resolved,
+    );
     if (waitDescriptor) {
       return waitDescriptor;
+    }
+    if (isWaitCall(source, innerExpression)) {
+      return rawDescriptor(source, expression);
     }
 
     return {
@@ -1293,7 +1341,17 @@ function collectExpression(
           if (memberName === "turn") {
             descriptor.fields!.TURN_MODE = "by";
           }
-          applyArgument(descriptor, "AMOUNT", positional[0], resolved, "0");
+          if (
+            !applyNumericUnitArgument(
+              descriptor,
+              "AMOUNT",
+              positional[0],
+              resolved,
+              memberName === "turn" ? "°" : "mm",
+            )
+          ) {
+            return rawDescriptor(source, expression);
+          }
           descriptor.extraState = { drivebases: getDriveBaseNames(resolved) };
           return descriptor;
         }
@@ -1305,20 +1363,23 @@ function collectExpression(
             sourceStart: expression.from,
             sourceEnd: expression.to,
           };
-          applyArgument(
+          const validDistance = applyNumericUnitArgument(
             descriptor,
             "DISTANCE",
             keywords.distance ?? positional[0],
             resolved,
-            "0",
+            "mm",
           );
-          applyArgument(
+          const validAngle = applyNumericUnitArgument(
             descriptor,
             "ANGLE",
             keywords.angle ?? positional[1],
             resolved,
-            "0",
+            "°",
           );
+          if (!validDistance || !validAngle) {
+            return rawDescriptor(source, expression);
+          }
           descriptor.extraState = { drivebases: getDriveBaseNames(resolved) };
           return descriptor;
         }
@@ -1350,7 +1411,8 @@ function collectExpression(
         const motor = objectName;
 
         if (memberName === "run_target") {
-          return collectMotorBlock(
+          return (
+            collectMotorBlock(
             "pybricks_motor_run",
             {
               MOTOR: motor,
@@ -1360,11 +1422,13 @@ function collectExpression(
             { SPEED: positional[0], VALUE: positional[1] },
             resolved,
             expression,
+            ) ?? rawDescriptor(source, expression)
           );
         }
 
         if (memberName === "run_angle") {
-          return collectMotorBlock(
+          return (
+            collectMotorBlock(
             "pybricks_motor_run",
             {
               MOTOR: motor,
@@ -1374,11 +1438,13 @@ function collectExpression(
             { SPEED: positional[0], VALUE: positional[1] },
             resolved,
             expression,
+            ) ?? rawDescriptor(source, expression)
           );
         }
 
         if (memberName === "run_until_stalled") {
-          return collectMotorBlock(
+          return (
+            collectMotorBlock(
             "pybricks_motor_run",
             {
               MOTOR: motor,
@@ -1390,25 +1456,29 @@ function collectExpression(
             },
             {
               SPEED: positional[0],
-              VALUE: keywords.duty_limit ?? positional[2],
+              DUTY: keywords.duty_limit ?? positional[2],
             },
             resolved,
             expression,
+            ) ?? rawDescriptor(source, expression)
           );
         }
 
         if (memberName === "reset_angle") {
-          return collectMotorBlock(
+          return (
+            collectMotorBlock(
             "pybricks_motor_reset_angle",
             { MOTOR: motor },
             { VALUE: positional[0] },
             resolved,
             expression,
+            ) ?? rawDescriptor(source, expression)
           );
         }
 
         if (memberName === "stop") {
-          return collectMotorBlock(
+          return (
+            collectMotorBlock(
             "pybricks_motor_stop",
             {
               MOTOR: motor,
@@ -1420,6 +1490,7 @@ function collectExpression(
             {},
             resolved,
             expression,
+            ) ?? rawDescriptor(source, expression)
           );
         }
       }
@@ -1505,9 +1576,17 @@ function collectExpressionStatement(
   }
 
   if (expression.type.name === "CallExpression") {
-    const waitDescriptor = collectWaitCall(source, expression, expression);
+    const waitDescriptor = collectWaitCall(
+      source,
+      expression,
+      expression,
+      resolved,
+    );
     if (waitDescriptor) {
       return waitDescriptor;
+    }
+    if (isWaitCall(source, expression)) {
+      return rawDescriptor(source, expression);
     }
   }
 
@@ -2322,43 +2401,21 @@ function createBlock(
 
   for (const [name, value] of Object.entries(descriptor.fields ?? {})) {
     applyFieldValue(block, name, value);
+    if (name === "MODE") {
+      (
+        block as Blockly.Block & { updateModeShape?: () => void }
+      ).updateModeShape?.();
+    } else if (name === "WHAT") {
+      (
+        block as Blockly.Block & { updateConfigureUnit?: () => void }
+      ).updateConfigureUnit?.();
+    }
   }
 
   if (descriptor.type === "pybricks_drivebase_setup") {
     (block.getField("WHEEL") as FieldWhiteInPill).setSuffix("mm");
     (block.getField("TRACK") as FieldWhiteInPill).setSuffix("mm");
   }
-
-  // The motor command blocks set their suffixes in init(), but a suffix set
-  // before the field has an SVG root is not painted, so re-apply it here.
-  const motorSuffixes: Record<string, Record<string, string>> = {
-    pybricks_motor_reset_angle: { VALUE: "°" },
-  };
-  for (const [name, suffix] of Object.entries(
-    motorSuffixes[descriptor.type] ?? {},
-  )) {
-    (block.getField(name) as FieldWhiteInPill | null)?.setSuffix(suffix);
-  }
-
-  // Same for the drive base command blocks. `drive_move` builds its own row in
-  // the DRIVE_MOVE_MUTATOR extension, which sets the mm/° suffix from the
-  // selected mode, so only `reset` and `configure` need a suffix here.
-  const driveSuffixes: Record<string, Record<string, string>> = {
-    pybricks_drive_reset: { DISTANCE: "mm", ANGLE: "°" },
-  };
-  if (descriptor.type === "pybricks_drive_configure") {
-    const what = block.getFieldValue("WHAT");
-    const suffix = configureSuffixes[what] ?? "mm/s";
-    driveSuffixes.pybricks_drive_configure = { VALUE: suffix };
-  }
-  for (const [name, suffix] of Object.entries(
-    driveSuffixes[descriptor.type] ?? {},
-  )) {
-    (block.getField(name) as FieldWhiteInPill | null)?.setSuffix(suffix);
-  }
-
-  // `motor run` builds its own value slot in the MOTOR_RUN_DUTY extension,
-  // which sets the °/% suffix from the selected mode. Nothing to do here.
 
   // The mutator must add its task slots before we look for them.
   if (descriptor.taskCount !== undefined) {

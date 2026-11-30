@@ -134,7 +134,11 @@ it("stress fixture keeps the supported edge cases out of raw blocks", () => {
   expect(collectRawBlocks(blocks)).toEqual([]);
   expect(
     allBlocks.some(
-      (block) => block.type === "pybricks_wait" && block.fields?.TIME === "10",
+      (block) =>
+        block.type === "pybricks_wait" &&
+        block.inputs?.TIME?.[0]?.type === "pybricks_number_unit" &&
+        block.inputs?.TIME?.[0]?.fields?.NUM === "10" &&
+        block.inputs?.TIME?.[0]?.extraState?.unit === "ms",
     ),
   ).toBe(true);
   expect(

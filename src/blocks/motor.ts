@@ -1,6 +1,6 @@
 import * as Blockly from "blockly";
 import { FieldPillDropdown } from "../fields/FieldPillDropdown";
-import { FieldWhiteInPill } from "../fields/FieldWhiteInPill";
+import { setNumberUnitShadow } from "./shadows";
 
 const thenOptions: [string, string][] = [
   ["hold", "hold"],
@@ -37,18 +37,11 @@ function motorExtraState(block: Blockly.Block): {
         self.motors.length > 0
           ? self.motors.map((motor) => [motor, motor])
           : motorPlaceholder;
-      (self.getField("MOTOR") as any)?.setOptions(options);
+      (self.getField("MOTOR") as FieldPillDropdown | null)?.setOptions(
+        options,
+      );
     },
   };
-}
-
-function setSuffixes(
-  block: Blockly.Block,
-  suffixes: Record<string, string>,
-): void {
-  for (const [name, suffix] of Object.entries(suffixes)) {
-    (block.getField(name) as FieldWhiteInPill | null)?.setSuffix(suffix);
-  }
 }
 
 const runModeOptions: [string, string][] = [
@@ -57,187 +50,149 @@ const runModeOptions: [string, string][] = [
   ["to end stop", "to end stop"],
 ];
 
-/**
- * Rebuilds the `motor run` row so the value slot matches the selected mode.
- *
- * `towards` / `by` show `(VALUE) °`; `to end stop` shows
- * `with power limit (DUTY) %` instead. Blockly has no conditional field
- * visibility in its public API, so the row is torn down and rebuilt on every
- * mode change.
- *
- * The row is a single named `appendDummyInput("MOTOR_ROW")`. `removeInput()`
- * disposes the row and its fields properly; assigning `inputList = []` leaks
- * the old fields, which keeps their SVG roots alive and makes the new fields
- * overlap them. `appendValueInput()` is not used because it starts a new row
- * per call, stacking every field on its own line.
- *
- * The rebuild is wrapped in an event group so undo treats it as one step, and
- * `lastMode` guards against re-entry — `setFieldValue` inside the callback
- * fires `onchange` again.
- */
-Blockly.Extensions.register("MOTOR_RUN_DUTY", function (this: Blockly.Block) {
-  // `jsonInit` runs extensions BEFORE `init()` returns, so the row built from
-  // `message0` is still unnamed here. Name it now, or the first rebuild's
-  // `removeInput("MOTOR_ROW")` finds nothing and appends a second row — the
-  // duplicate "motor" label.
-  if (this.inputList.length > 0 && !this.inputList[0].name) {
-    this.inputList[0].name = "MOTOR_ROW";
+type MotorValueInput = "VALUE" | "DUTY";
+type MotorRunBlock = Blockly.Block & {
+  activeValueInput?: MotorValueInput;
+  lastMode?: string;
+  slotValues?: Partial<Record<MotorValueInput, number | string>>;
+  updateModeShape?: () => void;
+};
+
+function getShadowNumber(
+  connection: Blockly.Connection | null | undefined,
+  fallback: number,
+): number | string {
+  const value = connection?.getShadowState(true)?.fields?.NUM;
+  return typeof value === "number" || typeof value === "string"
+    ? value
+    : fallback;
+}
+
+function addMotorValueInput(
+  block: Blockly.Block,
+  inputName: MotorValueInput,
+  value: number | string,
+): void {
+  if (inputName === "DUTY") {
+    block
+      .appendDummyInput("MODE_VALUE_LABEL")
+      .appendField("with power limit");
+  }
+  block.appendValueInput(inputName);
+  block.moveInputBefore(inputName, "THEN_ROW");
+  if (inputName === "DUTY") {
+    block.moveInputBefore("MODE_VALUE_LABEL", inputName);
+  }
+  setNumberUnitShadow(
+    block,
+    inputName,
+    inputName === "DUTY" ? "%" : "°",
+    value,
+  );
+}
+
+function updateMotorRunMode(block: MotorRunBlock): void {
+  const mode = block.getFieldValue("MODE");
+  const desiredInput: MotorValueInput =
+    mode === "to end stop" ? "DUTY" : "VALUE";
+  if (desiredInput === block.activeValueInput) {
+    return;
   }
 
-  const self = this as Blockly.Block & { lastMode?: string };
-
-  const rebuild = (): void => {
-    const mode = self.getFieldValue("MODE");
-    if (mode === self.lastMode) {
-      return;
+  const currentInput = block.activeValueInput;
+  if (currentInput) {
+    const connection = block.getInput(currentInput)?.connection;
+    block.slotValues ??= {};
+    block.slotValues[currentInput] = getShadowNumber(
+      connection,
+      currentInput === "DUTY" ? 50 : 0,
+    );
+    const connectedBlock = connection?.targetBlock();
+    if (connectedBlock && !connectedBlock.isShadow()) {
+      connectedBlock.dispose(false);
     }
-    self.lastMode = mode;
+    block.removeInput(currentInput, true);
+    block.removeInput("MODE_VALUE_LABEL", true);
+  }
 
-    const motor = self.getFieldValue("MOTOR");
-    const speed = self.getFieldValue("SPEED");
-    const thenValue = self.getFieldValue("THEN");
-    const value = self.getField("VALUE")?.getValue();
-    const duty = self.getField("DUTY")?.getValue();
-
-    const group = Blockly.Events.getGroup();
-    Blockly.Events.setGroup(true);
-    try {
-      if (self.getInput("MOTOR_ROW")) {
-        self.removeInput("MOTOR_ROW");
-      }
-
-      const motorField = new FieldPillDropdown(motorPlaceholder);
-      const speedField = new FieldWhiteInPill(0);
-      speedField.setSuffix("°/s");
-      // Transparent square dropdown, per the Pybricks SVG.
-      const modeField = new Blockly.FieldDropdown(runModeOptions);
-      const thenField = new FieldPillDropdown(thenOptions);
-
-      // Mirrors `message0` exactly: `motor | %1 run at %2 %3 %4 then %5`.
-      // The `|` is part of the row, so the rebuild must re-add it — replacing
-      // the row drops whatever `message0` built.
-      const row = self.appendDummyInput("MOTOR_ROW");
-      row.appendField("motor |").appendField(motorField, "MOTOR");
-      row.appendField("run at").appendField(speedField, "SPEED");
-      row.appendField(modeField, "MODE");
-
-      if (mode === "to end stop") {
-        const dutyField = new FieldWhiteInPill(50);
-        dutyField.setSuffix("%");
-        row.appendField("with power limit").appendField(dutyField, "DUTY");
-      } else {
-        const valueField = new FieldWhiteInPill(0);
-        valueField.setSuffix("°");
-        row.appendField(valueField, "VALUE");
-      }
-
-      row.appendField("then").appendField(thenField, "THEN");
-
-      // Restore the captured values. MOTOR options come from extraState, so
-      // re-apply them before setting the value.
-      const motors = (self as Blockly.Block & { motors?: string[] }).motors;
-      if (motors && motors.length > 0) {
-        motorField.setOptions(motors.map((m): [string, string] => [m, m]));
-      }
-      if (motor) motorField.setValue(motor);
-      if (speed !== null) speedField.setValue(speed);
-      modeField.setValue(mode);
-      if (thenValue) thenField.setValue(thenValue);
-      if (mode === "to end stop") {
-        if (duty !== null && duty !== undefined) {
-          (self.getField("DUTY") as FieldWhiteInPill).setValue(duty);
-        }
-      } else if (value !== null && value !== undefined) {
-        (self.getField("VALUE") as FieldWhiteInPill).setValue(value);
-      }
-
-      (self as Blockly.BlockSvg).render?.();
-    } finally {
-      Blockly.Events.setGroup(group);
-    }
-  };
-
-  this.setOnChange(rebuild);
-});
+  const fallback = desiredInput === "DUTY" ? 50 : 0;
+  addMotorValueInput(
+    block,
+    desiredInput,
+    block.slotValues?.[desiredInput] ?? fallback,
+  );
+  block.activeValueInput = desiredInput;
+  block.lastMode = mode;
+  (block as Blockly.BlockSvg).render?.();
+}
 
 Blockly.Blocks["pybricks_motor_run"] = {
   init() {
-    this.jsonInit({
-      type: "pybricks_motor_run",
-      message0: "motor | %1 run at %2 %3 %4 then %5",
-      args0: [
-        {
-          type: "field_pill_dropdown",
-          name: "MOTOR",
-          options: motorPlaceholder,
-        },
-        { type: "field_white_in_pill", name: "SPEED", value: 0 },
-        {
-          // Transparent square dropdown, per the Pybricks SVG.
-          type: "field_dropdown",
-          name: "MODE",
-          options: runModeOptions,
-        },
-        { type: "field_white_in_pill", name: "VALUE", value: 0 },
-        { type: "field_pill_dropdown", name: "THEN", options: thenOptions },
-      ],
-      extensions: ["MOTOR_RUN_DUTY"],
-      previousStatement: null,
-      nextStatement: null,
-      colour: "#4c97ff",
-    });
-    setSuffixes(this, { SPEED: "°/s", VALUE: "°" });
+    this.appendDummyInput("MOTOR_ROW")
+      .appendField("motor |")
+      .appendField(new FieldPillDropdown(motorPlaceholder), "MOTOR")
+      .appendField("run at");
+    this.appendValueInput("SPEED");
+    this.appendDummyInput("MODE_ROW").appendField(
+      new Blockly.FieldDropdown(runModeOptions),
+      "MODE",
+    );
+    this.appendValueInput("VALUE");
+    this.appendDummyInput("THEN_ROW")
+      .appendField("then")
+      .appendField(new FieldPillDropdown(thenOptions), "THEN");
+
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#4c97ff");
+    setNumberUnitShadow(this, "SPEED", "°/s");
+    setNumberUnitShadow(this, "VALUE", "°");
     Object.assign(this, motorExtraState(this));
+
+    const self = this as MotorRunBlock;
+    self.activeValueInput = "VALUE";
+    self.lastMode = "towards";
+    self.updateModeShape = () => updateMotorRunMode(self);
+    this.setOnChange(self.updateModeShape);
   },
 };
 
 Blockly.Blocks["pybricks_motor_reset_angle"] = {
   init() {
-    this.jsonInit({
-      type: "pybricks_motor_reset_angle",
-      message0: "motor | %1 reset angle to %2",
-      args0: [
-        {
-          type: "field_pill_dropdown",
-          name: "MOTOR",
-          options: motorPlaceholder,
-        },
-        { type: "field_white_in_pill", name: "VALUE", value: 0 },
-      ],
-      previousStatement: null,
-      nextStatement: null,
-      colour: "#4c97ff",
-    });
-    setSuffixes(this, { VALUE: "°" });
+    this.appendDummyInput("MOTOR_ROW")
+      .appendField("motor |")
+      .appendField(new FieldPillDropdown(motorPlaceholder), "MOTOR")
+      .appendField("reset angle to");
+    this.appendValueInput("VALUE");
+
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#4c97ff");
+    setNumberUnitShadow(this, "VALUE", "°");
     Object.assign(this, motorExtraState(this));
   },
 };
 
 Blockly.Blocks["pybricks_motor_stop"] = {
   init() {
-    this.jsonInit({
-      type: "pybricks_motor_stop",
-      message0: "motor | %1 stop %2",
-      args0: [
-        {
-          type: "field_pill_dropdown",
-          name: "MOTOR",
-          options: motorPlaceholder,
-        },
-        {
-          type: "field_pill_dropdown",
-          name: "MODE",
-          options: [
-            ["coast", "coast"],
-            ["brake", "brake"],
-            ["hold", "hold"],
-          ],
-        },
-      ],
-      previousStatement: null,
-      nextStatement: null,
-      colour: "#4c97ff",
-    });
+    this.appendDummyInput("MOTOR_ROW")
+      .appendField("motor |")
+      .appendField(new FieldPillDropdown(motorPlaceholder), "MOTOR")
+      .appendField("stop")
+      .appendField(
+        new FieldPillDropdown([
+          ["coast", "coast"],
+          ["brake", "brake"],
+          ["hold", "hold"],
+        ]),
+        "MODE",
+      );
+
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#4c97ff");
     Object.assign(this, motorExtraState(this));
   },
 };
