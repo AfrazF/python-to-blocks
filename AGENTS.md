@@ -6,19 +6,23 @@ Rules for AI agents working in this repository. Read this file before editing an
 
 - **v1.0.0** (2026-10-22) — read-only viewer, single-file HTML, Docker deployment
 - **v1.1.0** (2026-10-24) — Monaco panel, bidirectional highlighting, multitask argument comments, cascade glow
+- **v1.5.0** — control flow and hub blocks
+- **v1.75.0** — canvas controls, hide-blocks toggle, wait block, UI polish
+- **v2a.1–v2a.2** — tabs and Atom One themes
+- **v2b.1–v2b.2b.e** — feature-gated editing, toolbox, custom fields, and value reporters
 
-See `docs/ROADMAP.md` for v1.5 in-progress and v2/v3 planning.
+See `docs/ROADMAP.md` for the current v2b work and later v2/v3 planning.
 
 ## 1. What this project is, and what it is not
 
-A read-only viewer (v1.1.0 shipped; v2 adds editing behind a feature flag). It parses Pybricks Python (LEGO SPIKE Prime, FLL robots) with `@lezer/python` and renders it as Blockly blocks on the Zelos renderer, resolving imports across files so that `attachment1 as attachment_a` is known to be a `Motor`. It is not an editor: there is no Python generation, no round-trip, no block editing, no Monaco workers, no icons on blocks, and no drag-to-create. Anything unmapped becomes a `pybricks_raw_code` block and is never dropped. Scope is locked in `docs/OVERVIEW.md`; block wording and colours are locked in `docs/BLOCK_DESIGN.md`.
+A read-only-by-default Pybricks Python viewer for LEGO SPIKE Prime and FLL teams, with block and Monaco editing gated behind `?editable=1`. It uses `@lezer/python` and Blockly's Zelos renderer, resolving imports across files so that `attachment1 as attachment_a` is known to be a `Motor`. Python generation and round-trip sync are not implemented; Monaco changes are not persisted or synchronized back to blocks. The build uses no Monaco workers, and block icons are deferred. The default path remains read-only and has no drag-to-create. Anything unmapped becomes a `pybricks_raw_code` block and is never dropped. Scope is locked in `docs/OVERVIEW.md`; block wording and colours are locked in `docs/BLOCK_DESIGN.md`.
 
 Pipeline, in order:
 
 1. `src/main.ts` holds the fixture sources and calls `resolveProject` (`src/resolve.ts`).
 2. `resolveProject` builds a symbol table (`src/symbols.ts`) and object table (`src/objects.ts`) per file, then resolves imports across files.
 3. `renderFile` (`src/walk.ts`) parses with `@lezer/python`, walks the tree into `BlockDescriptor`s, then materialises them into Blockly blocks.
-4. `src/editor.ts` shows the same source read-only in Monaco; `src/main.ts` wires the two-way highlight.
+4. `src/editor.ts` shows the source in Monaco (read-only by default); `src/main.ts` wires the two-way highlight.
 
 File map:
 
@@ -42,11 +46,11 @@ Run both on a clean checkout:
 
 ```bash
 npm ci
-npm run test    # 5 files, 6 tests
+npm run test
 npm run build   # tsc + vite build, writes dist/index.html
 ```
 
-Expected output: `Test Files 5 passed (5)` and `Tests 6 passed (6)`. The six tests are one each in `src/acceptance.test.ts`, `src/walk.test.ts`, `src/resolve.test.ts`, `src/parser.test.ts`, and two in `src/symbols.test.ts`.
+At the last audit, expected output was `Test Files 8 passed (8)` and `Tests 38 passed (38)`. Use the test runner's actual totals as the source of truth as tests change.
 
 If either command fails on a clean checkout, STOP. Report the failure and do not start editing.
 
@@ -72,7 +76,7 @@ See `docs/ROADMAP.md` under "v2 — Editable IDE" for the full scope.
 
 ## 3. Non-negotiable constraints
 
-**The workspace is read-only by default.** `src/blockly.ts` sets `readOnly: true`, `renderer: "zelos"`, `theme: pybricksTheme`, and `trashcan: false`. Do not add a toolbox, flyout, or mutator UI that assumes editing on the default path — v2 editing is gated behind `?editable=1` (see "Read-only is v1.1.0" above). Consequence: Blockly suppresses gesture-driven `SELECTED` events on mouse click, which is why the click listener in `src/main.ts` reads clicks off the SVG instead.
+**The workspace is read-only by default.** `src/blockly.ts` sets `readOnly: !isEditable`, `renderer: "zelos"`, and `theme: pybricksTheme`; `isEditable` is true only with `?editable=1`. Do not add editing UI to the default path — the toolbox, flyout, mutator UI, and gesture editing are gated by that flag. In the default read-only mode Blockly suppresses gesture-driven `SELECTED` events on mouse click, which is why the click listener in `src/main.ts` reads clicks off the SVG instead.
 
 **Monaco is imported through the API-only entry point.** `src/editor.ts` starts with `import * as monaco from "monaco-editor/editor/editor.api.js";`. Use that specifier. Do not import the `monaco-editor` root or `monaco-editor/esm/vs/editor/editor.main.js`; those pull in workers and break the single-file build. There is no `MonacoEnvironment` or `getWorker` anywhere in `src/`. Keep it that way.
 
@@ -86,15 +90,15 @@ See `docs/ROADMAP.md` under "v2 — Editable IDE" for the full scope.
 
 **`multitask` uses `loadExtraState({ taskCount })`.** `createBlock` in `src/walk.ts` calls it before `initSvg()`; the mutator in `src/blocks/multitask.ts` creates the `TASK0..TASKn` statement inputs. `collectExpressionStatement` sets `taskCount: Math.max(1, argumentNodes.length)`. Any new mutator block must follow the same order: load state, then `initSvg()`.
 
-**Every block type must be registered before it is rendered.** Block definitions live in `src/blocks/*.ts` and are imported for side effects at the top of `src/main.ts`. A new block file that is not imported there will throw `Unknown block type` at render time. The registered types are `pybricks_setup`, `pybricks_task`, `pybricks_function`, `pybricks_call`, `pybricks_method_call`, `pybricks_await`, `pybricks_multitask`, `pybricks_import`, `pybricks_import_as`, `pybricks_var_reporter`, `pybricks_var_declare`, `pybricks_var_set`, `pybricks_comment`, `pybricks_pass`, `pybricks_raw_code`, `pybricks_hub`, `pybricks_motor_setup`, `pybricks_drivebase_setup`, `pybricks_drive_move`, `pybricks_drive_reset`, `pybricks_drive_use_gyro`, `pybricks_drive_configure`, `pybricks_motor_run_target`, `pybricks_motor_run_angle`, `pybricks_motor_run_until_stalled`, `pybricks_motor_reset_angle`, `pybricks_motor_stop`.
+**Every block type must be registered before it is rendered.** Block definitions live in `src/blocks/*.ts` and are imported for side effects at the top of `src/main.ts`. A new block file that is not imported there will throw `Unknown block type` at render time. Registered types are `pybricks_await`, `pybricks_boolean`, `pybricks_call`, `pybricks_color_sensor_ambient`, `pybricks_color_sensor_color`, `pybricks_color_sensor_reflection`, `pybricks_color_sensor_setup`, `pybricks_colour`, `pybricks_comment`, `pybricks_drive_configure`, `pybricks_drive_move`, `pybricks_drive_reset`, `pybricks_drive_use_gyro`, `pybricks_drivebase_setup`, `pybricks_for`, `pybricks_function`, `pybricks_hub`, `pybricks_hub_display_char`, `pybricks_hub_display_icon`, `pybricks_hub_display_number`, `pybricks_hub_display_off`, `pybricks_hub_light`, `pybricks_if`, `pybricks_if_else`, `pybricks_import`, `pybricks_import_as`, `pybricks_method_call`, `pybricks_motor_reset_angle`, `pybricks_motor_run`, `pybricks_motor_setup`, `pybricks_motor_stop`, `pybricks_multitask`, `pybricks_multitask_mutator_container`, `pybricks_multitask_mutator_item`, `pybricks_number`, `pybricks_pass`, `pybricks_print`, `pybricks_raise`, `pybricks_raw_code`, `pybricks_return`, `pybricks_setup`, `pybricks_string`, `pybricks_task`, `pybricks_test_fields` (field-test block), `pybricks_try_except`, `pybricks_var_declare`, `pybricks_var_reporter`, `pybricks_var_set`, `pybricks_wait`, and `pybricks_while`. The three motor run methods (`run_target`, `run_angle`, `run_until_stalled`) map to the single `pybricks_motor_run` block.
 
 **Colours come from the block definition, not the theme.** Each `jsonInit` sets a literal `colour` (for example `#4c97ff` in `src/blocks/driveBase.ts`). `src/theme.ts` only supplies `blockStyles` for Blockly's own blocks and the workspace background. Changing a block's colour means editing its `jsonInit`, and `docs/BLOCK_DESIGN.md` must be updated in the same commit.
 
-**The editor is read-only in two places.** `createEditor` in `src/editor.ts` sets `readOnly: true` and `domReadOnly: true`. Do not remove either; the tool has no write path back to Python.
+**Monaco editability is feature-gated.** `createEditor` in `src/editor.ts` sets both `readOnly` and `domReadOnly` to `!isEditable`. Keep the default read-only behavior; typing is enabled only with `?editable=1`. Monaco edits currently have no persistence or synchronization path to the blocks.
 
 **`automaticLayout` is off.** `createEditor` in `src/editor.ts` sets `automaticLayout: false`, so every layout change must call `editor.layout()` explicitly. `src/main.ts` does this on the toggle, the splitter drag, and the `ResizeObserver`. If you add a container that changes size, call `editor.layout()` and `Blockly.svgResize(workspace)`.
 
-- **`readOnly: true` on Blockly and Monaco** — enforced by v1.1.0. See "Read-only is v1.1.0 — v2 uses a feature flag, not a separate branch" above before considering any change.
+- **Read-only by default on Blockly and Monaco** — enforced by v1.1.0. Keep the `?editable=1` gate; do not make either surface editable unconditionally.
 
 ## 4. Fragile code — read before modifying
 
@@ -136,7 +140,7 @@ See `docs/ROADMAP.md` under "v2 — Editable IDE" for the full scope.
 
 ## 5. Testing
 
-- `src/acceptance.test.ts` is the product contract. It parses all four fixtures (`robot.py`, `exampleattach.py`, `main.py`, `run.py`), runs `collectBlocks`, and asserts: `robot.py` === 0 raw, `exampleattach.py` === 0 raw, `main.py` <= BASELINE_MAIN, `run.py` <= BASELINE_RUN. Baselines are current counts, not goals — lower them in the same PR when a later step reduces the count; never raise them. Baselines at Step 36: main.py=7, run.py=4. Goal after Step 38+41: main.py=1, run.py=0.
+- `src/acceptance.test.ts` is the product contract. It parses all four fixtures (`robot.py`, `exampleattach.py`, `main.py`, `run.py`), runs `collectBlocks`, and asserts: `robot.py` === 0 raw, `exampleattach.py` === 0 raw, `main.py` <= `BASELINE_MAIN` (7), and `run.py` <= `BASELINE_RUN` (3). The latest test run counted 0, 0, 7, and 3 respectively. If a step changes these limits, document the reason in the roadmap; do not adjust them to conceal a regression.
 - `src/walk.test.ts` runs `renderFile` against a stub workspace and asserts a top-level `run_task(main())` becomes a `pybricks_call` with `NAME === "run_task"`.
 - `src/resolve.test.ts` covers cross-file resolution: aliased `Motor`, `DriveBase`, async-function kinds, `multitask` from `pybricks.tools`, local constants.
 - `src/symbols.test.ts` covers `buildSymbolTable` and `buildObjectTable` on `robot.py`.
@@ -152,7 +156,7 @@ Follow `docs/GIT.md`. Message shape is `Step NN: <one line>`, no trailing period
 
 ## 7. What "done" means for a change
 
-1. `npm run test` passes — 6/6.
+1. `npm run test` passes — currently 8 files / 38 tests.
 2. `npm run build` succeeds and writes `dist/index.html`.
 3. In the browser, the changed behaviour works AND a previously-working behaviour still works: switch files, toggle the code panel, toggle the theme, click a block, click in Monaco.
 4. `dist/index.html` opens via `file://` with no console errors.
@@ -167,8 +171,8 @@ These were decided 2026-10-24 and should not be re-litigated without cause:
 - **Tabs pattern:** sidebar keeps file list (like VS Code Explorer), tabs show open files. Clicking a file in the sidebar opens it as a tab; clicking again if already open focuses that tab.
 - **Comment revamp:** TurboWarp-style (speech bubble shape, subtle shadow, small rounded corners), not Zelos-themed, not MD3.
 - **Token colors:** The code panel uses **Atom One Dark / Atom One Light** (vendored JSON in `src/themes/`). The original "category-level" idea (making `drive.straight` blue) was dropped because Monaco's default tokenizer cannot distinguish method calls from variable names, and Atom One Dark is the preferred daily-driver theme. Full category-level coloring is deferred to **v2d.17** (custom Monarch tokenizer).
-- **Field shapes are specified in `docs/FIELD_DESIGN.md`.** That file is the single source of truth: the two lightness rules, the two dropdown styles, the pill-with-white-square wrapper, the verified block examples, the field lookup table, and the v2b.2b implementation recipe. Do not restate field rules anywhere else. v1.5 ships every block with a plain white `field_input`; v2b.2b converts them following that recipe.
-- **Every new block follows that design.** A block added in v1.5 or v2e ships `field_input` in v1.5 and is converted in v2b.2b per the recipe. Do not hand-roll a field shape in a new block before v2b.2b lands.
+- **Field shapes are specified in `docs/FIELD_DESIGN.md`.** That file is the single source of truth: the lightness rules, dropdown styles, pill-with-white-square wrapper, verified block examples, field lookup table, and migration recipe. Do not restate field rules elsewhere.
+- **Every new block follows that design.** Apply the current field design when adding blocks; do not copy old plain-field conventions or hand-roll a new shape. Keep `FieldWhiteInPill` unchanged.
 - **The variable chit is one chit with a dropdown, not one chit per variable** (v2d.6b). `{variable icon} | (WHEEL_DIAMETER ▾)` — the dropdown lists every variable in scope and picking one changes the chit in place. v1.1.0 keeps the current `pybricks_var_reporter` block with a fixed `NAME` field; the single-chit dropdown is a v2 change. Because it is a dropdown, it can be dropped into any slot regardless of that slot's shape. **Split from v2d.6a** (argument dropdowns, one chit per variable) because it needs the walker to pass the full variable list to every reporter, live dropdown updates when a variable is added, and serialization that stores a selection reference rather than a name.
 - **PID blocks (v2e.1) mirror the `drive.settings()` pattern.** One block per parameter, a dropdown picks the parameter, a circular value slot holds the number. `collectDriveSettingsBlocks` in `src/walk.ts` is the dispatch shape to copy. Friendly parameter names (proportional/integral/derivative/integral deadzone/integral rate) map to `kp`/`ki`/`kd`/`integral_deadzone`/`integral_rate`. PID getters (`kp, ki, kd = ...pid()`) stay raw until v2e.2 — they need tuple unpacking that `collectVariableBlock` does not support.
 - **Intellisense packages are npm-wrapped pyodide wheels** (~29 MB combined). Not pure JS. Cache after first fetch. Excluded from single-file `file://` build.
