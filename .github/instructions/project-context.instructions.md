@@ -96,7 +96,7 @@ Hardware-object cyan `#46BAEC` is defined but never renders — chips are forced
 `COLOUR_MAP` holds the 12 Pybricks colours with **uppercase keys** (`VIOLET` = `#8000ff`, rounded
 up from 127.5 per the docs).
 
-### Dropdown semantics
+### Dropdown semantics (this is the rule; `FIELD_DESIGN.md` has two stale rows being fixed)
 
 - **Transparent square dropdown = a verb / method / mode.** Which operation runs or how it runs:
   `straight`, `towards`, `icon`, `on`/`off`, `drive speed`.
