@@ -9,6 +9,7 @@ import { pybricksTheme } from "./theme";
 
 const TOOLBOX_RAIL_WIDTH_PX = 62;
 const FLYOUT_WIDTH_PX = 250;
+const TOOLBOX_FLYOUT_SCALE = 0.675;
 const CATEGORY_SCROLL_THRESHOLD = 0.5;
 const GRID_SPACING_PX = 20;
 const GRID_DOT_LENGTH_PX = 3;
@@ -41,6 +42,10 @@ class CustomFlyout extends ContinuousFlyout {
 
   override getWidth(): number {
     return FLYOUT_WIDTH_PX;
+  }
+
+  override getFlyoutScale(): number {
+    return TOOLBOX_FLYOUT_SCALE;
   }
 
   private correctCategorySelectionAfterScroll(): void {

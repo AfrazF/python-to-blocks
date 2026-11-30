@@ -11,6 +11,7 @@ import type * as Blockly from "blockly";
  */
 
 const OVERLAY_ID = "block-clone-overlay";
+const CLONE_OVERFLOW_TOLERANCE_PX = 4;
 
 /** Fade timings, in ms. */
 const FADE_IN_MS = 150;
@@ -43,6 +44,19 @@ function flyoutBlockFrom(
     return null;
   }
   return block;
+}
+
+/** True when horizontal clipping makes a flyout block difficult to read. */
+function isHorizontallyClipped(
+  block: SVGGElement,
+  flyoutSvg: SVGElement,
+): boolean {
+  const blockRect = block.getBoundingClientRect();
+  const flyoutRect = flyoutSvg.getBoundingClientRect();
+  return (
+    blockRect.left < flyoutRect.left - CLONE_OVERFLOW_TOLERANCE_PX ||
+    blockRect.right > flyoutRect.right + CLONE_OVERFLOW_TOLERANCE_PX
+  );
 }
 
 /**
@@ -81,9 +95,7 @@ interface SourceFade {
  */
 export function attachFlyoutCloneHover(
   container: HTMLElement,
-  // Kept in the signature for the caller. Positioning now comes from the
-  // block's own screen CTM, so the flyout's scale is no longer read here.
-  _flyout: Blockly.IFlyout,
+  flyout: Blockly.IFlyout,
 ): () => void {
   // The flyout has no public accessor for its SVG root in Blockly 13. Query it
   // off the injection container; the trashcan flyout is a separate element, so
@@ -94,6 +106,7 @@ export function attachFlyoutCloneHover(
   if (!flyoutSvg) {
     return () => {};
   }
+  const flyoutRoot = flyoutSvg;
 
   let overlay = document.getElementById(OVERLAY_ID);
   if (!overlay) {
@@ -142,6 +155,7 @@ export function attachFlyoutCloneHover(
   let shownBlock: SVGGElement | null = null;
   let fadeTimer: ReturnType<typeof setTimeout> | null = null;
   let fadeFrame: number | null = null;
+  let hoverSuppressedUntilPointerMoves = false;
   /** The source block currently crossfaded out, if any. */
   let sourceFade: SourceFade | null = null;
   /** A source block whose inline style still needs restoring after a fade-out. */
@@ -263,6 +277,16 @@ export function attachFlyoutCloneHover(
       overlayEl.style.display = "none";
       overlayEl.replaceChildren();
     }, FADE_OUT_MS + 20);
+  };
+
+  const hideImmediately = (): void => {
+    shownBlock = null;
+    clearFade();
+    clearSourceFade();
+    overlayEl.style.transition = "none";
+    overlayEl.style.opacity = "0";
+    overlayEl.style.display = "none";
+    overlayEl.replaceChildren();
   };
 
   const show = (block: SVGGElement): void => {
@@ -388,10 +412,32 @@ export function attachFlyoutCloneHover(
     });
   };
 
+  const showIfClipped = (block: SVGGElement): void => {
+    if (isHorizontallyClipped(block, flyoutRoot)) {
+      show(block);
+    } else {
+      hide();
+    }
+  };
+
   const onMouseOver = (event: MouseEvent): void => {
+    if (hoverSuppressedUntilPointerMoves) {
+      return;
+    }
     const block = flyoutBlockFrom(event.target, flyoutSvg);
     if (block) {
-      show(block);
+      showIfClipped(block);
+    }
+  };
+
+  const onMouseMove = (event: MouseEvent): void => {
+    if (!hoverSuppressedUntilPointerMoves) {
+      return;
+    }
+    hoverSuppressedUntilPointerMoves = false;
+    const block = flyoutBlockFrom(event.target, flyoutSvg);
+    if (block) {
+      showIfClipped(block);
     }
   };
 
@@ -420,9 +466,15 @@ export function attachFlyoutCloneHover(
   // clone was, so dragging "the clone" works without any extra machinery.
   const onMouseDown = (): void => hide();
   const onLeave = (): void => hide();
-  const onScroll = (): void => hide();
+  const onScroll = (): void => {
+    hoverSuppressedUntilPointerMoves = true;
+    hideImmediately();
+  };
   const onResize = (): void => hide();
-  const onWheel = (): void => hide();
+  const onWheel = (): void => {
+    hoverSuppressedUntilPointerMoves = true;
+    hideImmediately();
+  };
 
   // Defensive teardown: any of these can strand the overlay on screen when the
   // pointer never produces a mouseout (alt-tab, window blur, touch, context
@@ -443,9 +495,16 @@ export function attachFlyoutCloneHover(
   const onKeyDown = (): void => hide();
   const onPointerDown = (): void => hide();
   const onContextMenu = (): void => hide();
+  const flyoutWorkspace = flyout.getWorkspace();
+  const onFlyoutViewportChange = (event: Blockly.Events.Abstract): void => {
+    if (event.type === "viewport_change") {
+      onScroll();
+    }
+  };
 
   flyoutSvg.addEventListener("mouseover", onMouseOver);
   flyoutSvg.addEventListener("mouseout", onMouseOut);
+  flyoutSvg.addEventListener("mousemove", onMouseMove);
   flyoutSvg.addEventListener("mousedown", onMouseDown, true);
   flyoutSvg.addEventListener("mouseleave", onLeave);
   flyoutSvg.addEventListener("wheel", onWheel, { passive: true });
@@ -458,25 +517,47 @@ export function attachFlyoutCloneHover(
   document.addEventListener("mouseout", onDocMouseOut);
   document.addEventListener("visibilitychange", onVisibilityChange);
   document.addEventListener("pointerdown", onPointerDown, true);
+  flyoutWorkspace.addChangeListener(onFlyoutViewportChange);
 
-  return () => {
-    flyoutSvg.removeEventListener("mouseover", onMouseOver);
-    flyoutSvg.removeEventListener("mouseout", onMouseOut);
-    flyoutSvg.removeEventListener("mousedown", onMouseDown, true);
-    flyoutSvg.removeEventListener("mouseleave", onLeave);
-    flyoutSvg.removeEventListener("wheel", onWheel);
-    flyoutSvg.removeEventListener("contextmenu", onContextMenu);
+  let disposed = false;
+  // Blockly has no workspace dispose callback; the flyout removes its SVG
+  // root during disposal, so observe that removal to release our listeners.
+  const observer = new MutationObserver(() => {
+    if (!flyoutRoot.isConnected) {
+      dispose();
+    }
+  });
+  observer.observe(container, { childList: true, subtree: true });
+
+  const onPageHide = (): void => dispose();
+  window.addEventListener("pagehide", onPageHide, { once: true });
+
+  function dispose(): void {
+    if (disposed) {
+      return;
+    }
+    disposed = true;
+    observer.disconnect();
+    flyoutWorkspace.removeChangeListener(onFlyoutViewportChange);
+    flyoutRoot.removeEventListener("mouseover", onMouseOver);
+    flyoutRoot.removeEventListener("mouseout", onMouseOut);
+    flyoutRoot.removeEventListener("mousemove", onMouseMove);
+    flyoutRoot.removeEventListener("mousedown", onMouseDown, true);
+    flyoutRoot.removeEventListener("mouseleave", onLeave);
+    flyoutRoot.removeEventListener("wheel", onWheel);
+    flyoutRoot.removeEventListener("contextmenu", onContextMenu);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("scroll", onScroll, true);
     window.removeEventListener("blur", onWindowBlur);
     window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("pagehide", onPageHide);
     document.removeEventListener("mouseleave", onDocMouseLeave);
     document.removeEventListener("mouseout", onDocMouseOut);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     document.removeEventListener("pointerdown", onPointerDown, true);
-    hide();
-    // hide() only schedules the source restore; on teardown it must be
-    // immediate so no block is left transparent.
-    clearSourceFade();
-  };
+    hideImmediately();
+    overlayEl.remove();
+  }
+
+  return dispose;
 }
