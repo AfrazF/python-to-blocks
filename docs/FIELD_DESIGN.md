@@ -7,16 +7,18 @@ block fill.
 
 ## Notation
 
-| Notation                       | Means                                                                                                           |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `plain text`                   | Static label, not editable                                                                                      |
-| `[name]`                       | White square field, dark text                                                                                   |
-| `[transparent, name ▾]`        | Square dropdown — fill `transparent` (block colour shows through), visible block stroke, dark text, white arrow |
-| `(darker color, name ▾)`       | Pill dropdown — fill = block × 0.85, white text, white arrow                                                    |
-| `(darker color, [num] suffix)` | Pill wrapping a white square number field plus a suffix label inside the pill                                   |
-| `(●)`                          | Colour chit (v2b.2b only)                                                                                       |
-| `{icon}`                       | Icon, no text                                                                                                   |
-| `\|`                           | Divider between leading icon and block body                                                                     |
+| Notation                       | Means                                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `plain text`                   | Static label, not editable                                                                                     |
+| `[name]`                       | White square field with dark text                                                                              |
+| `[dark name]`                  | Dark square field with white text, unless configured white                                                     |
+| `[transparent, mode ▾]`        | Square dropdown with transparent fill and block-derived stroke                                                  |
+| `(darker color, name ▾)`       | Pill dropdown — fill = block × 0.85, stroke = block × 0.75, white text and arrow                               |
+| `(darker color, [num] suffix)` | Pill wrapping a white square number field plus a suffix label inside the pill                                  |
+| `(swatch, label ▾)`            | Colour dropdown with a rounded-square swatch, optionally wrapped in a pill                                     |
+| `“[text]”`                     | Quoted text field wrapped in a pill; quote glyphs are rendered, not stored                                     |
+| `{icon}`                       | Icon, no text                                                                                                  |
+| `\|`                           | Divider between leading icon and block body                                                                    |
 
 ## Two lightness rules
 
@@ -27,9 +29,23 @@ block fill.
 
 Apply per RGB channel, round to nearest integer, format `#rrggbb`.
 
-Square dropdowns and square fields are NOT darker. They use
-`fill="transparent"` so the block colour shows through, with a visible
-block stroke.
+**Square dropdowns are transparent; pill dropdowns are dark (×0.85).** Square
+dropdowns use `fill="transparent"` so the block colour shows through, with a
+visible stroke derived from block × 0.75. Square fields are distinct from
+dropdowns: `FieldDarkSquare` uses block × 0.85 by default, while an explicitly
+configured white square uses white fill and dark text.
+
+## Custom field classes
+
+These descriptions reflect the implementations in `src/fields/`.
+
+| Class                    | Shape and behavior                                                                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `FieldWhiteInPill`      | Frozen `FieldNumber` subclass. Draws a block-colour pill (fill × 0.85, stroke × 0.75) around a white editable square and optional white suffix. Only the inner square is interactive. Do not modify this shared class.    |
+| `FieldDarkSquare`       | `FieldTextInput` subclass. Draws a square using block × 0.85 with block × 0.75 stroke and white text. `white: true` switches to white fill and dark text.                                                                |
+| `FieldPillDropdown`     | `FieldDropdown` subclass. Draws a rounded pill using block × 0.85 and block × 0.75, with a white dropdown label and arrow. Used for selecting a value such as a port, variable, enum, or device.                           |
+| `FieldColourPill`      | `FieldDropdown` subclass. Draws a rounded-square swatch and label, optionally inside a darker pill. Supports hex-value mode and enum mode (stores the enum key); `noWrapper` omits its own pill for the standalone reporter. |
+| `FieldQuotedTextInPill` | Separate `FieldTextInput` subclass for print text. Draws a white editable square, darker pill, and curly quote glyphs. Quotes are presentation only and are not part of the stored value.                                   |
 
 ## Two dropdown styles (verified from SVG)
 
@@ -44,9 +60,9 @@ rotation-direction icon.
 ### Transparent square dropdown
 
 `<rect rx="4">` with `fill="transparent"`, `stroke="#3971bf"` visible.
-Text reads the block colour through (visually same as the block). White
-dropdown arrow, no inner rect. Used for inline keywords: `drive speed`,
-`towards`, `straight`.
+The field rect stays transparent; label and arrow use the standard dropdown
+text styling. There is no darker pill backing or inner rect. Used for inline
+keywords: `drive speed`, `towards`, `straight`.
 
 ## Pill with white square and suffix (nested, verified)
 
@@ -94,27 +110,28 @@ two-shade split is confusing to beginners. User decision.
 
 ## Field lookup table
 
-One row per field registered in `src/blocks/`. Verified by reading each
-block file on 2026-10-26. Columns: `Block | Field | Python example | Style | Fill | Text | Suffix | Source`.
+One row per field registered in `src/blocks/`. Cross-checked against
+`src/blocks/` and `src/fields/` on 2026-11-30. Columns: `Block | Field |
+Python example | Style | Fill | Text | Suffix | Source`.
 
 Styles: `white-square`, `dark-square`, `pill-dropdown`,
-`transparent-square-dropdown`, `white-in-pill`, `colour-chit`,
-`field-input` (plain `field_input`, not yet migrated).
-Fill: `white`, `darker`, `transparent`, `value`.
-Text: `white`, `dark`, `icon`.
+`transparent-square-dropdown`, `white-in-pill`, `colour-swatch`,
+`quoted-text-in-pill`, `multiline-input`, `field-input`, `field-dropdown`.
+Fill: `white`, `darker`, `transparent`, `value`, `default`.
+Text: `white`, `dark`, `icon`, `default`.
 Source: `pybricks-svg`, `user`, `derived`, `ours`.
 
 | Block                              | Field       | Python example         | Style                       | Fill        | Text  | Suffix     | Source       |
 | ---------------------------------- | ----------- | ---------------------- | --------------------------- | ----------- | ----- | ---------- | ------------ |
 | `pybricks_hub`                     | `NAME`      | `hub`                  | white-square                | white       | dark  |            | ours         |
-| `pybricks_motor_setup`             | `NAME`      | `left`                 | white-square                | white       | dark  |            | ours         |
+| `pybricks_motor_setup`             | `NAME`      | `left`                 | dark-square                 | darker      | white |            | ours         |
 | `pybricks_motor_setup`             | `PORT`      | `Port.A`               | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_motor_setup`             | `DIRECTION` | `Direction.CLOCKWISE`  | pill-dropdown               | darker      | icon  |            | pybricks-svg |
-| `pybricks_drivebase_setup`         | `NAME`      | `drive`                | white-square                | white       | dark  |            | ours         |
+| `pybricks_drivebase_setup`         | `NAME`      | `drive`                | dark-square                 | darker      | white |            | ours         |
 | `pybricks_drivebase_setup`         | `LEFT`      | `left`                 | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_drivebase_setup`         | `RIGHT`     | `right`                | pill-dropdown               | darker      | white |            | pybricks-svg |
-| `pybricks_drivebase_setup`         | `WHEEL`     | `WHEEL_DIAMETER`       | pill-dropdown               | darker      | white |            | pybricks-svg |
-| `pybricks_drivebase_setup`         | `TRACK`     | `AXLE_TRACK`           | pill-dropdown               | darker      | white |            | pybricks-svg |
+| `pybricks_drivebase_setup`         | `WHEEL`     | `WHEEL_DIAMETER`       | white-in-pill               | darker      | white | `mm`       | pybricks-svg |
+| `pybricks_drivebase_setup`         | `TRACK`     | `AXLE_TRACK`           | white-in-pill               | darker      | white | `mm`       | pybricks-svg |
 | `pybricks_drive_move`              | `MODE`      | `straight`             | transparent-square-dropdown | transparent | dark  |            | pybricks-svg |
 | `pybricks_drive_move`              | `AMOUNT`    | `500`                  | white-in-pill               | darker      | white | `mm` / `°` | pybricks-svg |
 | `pybricks_drive_move`              | `THEN`      | `Stop.HOLD`            | pill-dropdown               | darker      | white |            | pybricks-svg |
@@ -138,7 +155,7 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `pybricks_hub_display_icon`        | `ICON`      | `NEXT_ICON`            | white-square                | white       | dark  |            | ours         |
 | `pybricks_hub_display_char`        | `HUB`       | `hub`                  | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_hub_display_char`        | `METHOD`    | `char`                 | transparent-square-dropdown | transparent | dark  |            | pybricks-svg |
-| `pybricks_hub_display_char`        | `CHAR`      | `ATTACHMENTS[i][0]`    | white-square                | white       | dark  |            | ours         |
+| `pybricks_hub_display_char`        | `CHAR`      | `ATTACHMENTS[i][0]`    | dark-square                 | darker      | white |            | ours         |
 | `pybricks_hub_display_number`      | `HUB`       | `hub`                  | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_hub_display_number`      | `METHOD`    | `number`               | transparent-square-dropdown | transparent | dark  |            | pybricks-svg |
 | `pybricks_hub_display_number`      | `NUMBER`    | `42`                   | white-in-pill               | darker      | white |            | pybricks-svg |
@@ -146,21 +163,19 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `pybricks_hub_display_off`         | `METHOD`    | `off`                  | transparent-square-dropdown | transparent | dark  |            | pybricks-svg |
 | `pybricks_hub_light`               | `HUB`       | `hub`                  | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_hub_light`               | `MODE`      | `on`                   | transparent-square-dropdown | transparent | dark  |            | pybricks-svg |
-| `pybricks_hub_light`               | `COLOUR`    | `Color.RED`            | colour-chit                 | value       | (n/a) |            | pybricks-svg |
-| `pybricks_color_sensor_setup`      | `NAME`      | `line_left`            | white-square                | white       | dark  |            | ours         |
+| `pybricks_hub_light`               | `COLOUR`    | `Color.RED`            | colour-swatch                | value       | (n/a) |            | pybricks-svg |
+| `pybricks_color_sensor_setup`      | `NAME`      | `line_left`            | dark-square                 | darker      | white |            | ours         |
 | `pybricks_color_sensor_setup`      | `PORT`      | `C`                    | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_color_sensor_color`      | `SENSOR`    | `line_left`            | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_color_sensor_color`      | `METHOD`    | `color` / `hsv`        | transparent-square-dropdown | transparent | dark  |            | pybricks-svg |
 | `pybricks_color_sensor_reflection` | `SENSOR`    | `line_left`            | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_color_sensor_ambient`    | `SENSOR`    | `line_left`            | pill-dropdown               | darker      | white |            | pybricks-svg |
-| `pybricks_var_reporter`            | `NAME`      | `WHEEL_DIAMETER`       | pill-dropdown               | darker      | white |            | pybricks-svg |
+| `pybricks_var_reporter`            | `NAME`      | `WHEEL_DIAMETER`       | field-input                 | default     | default |          | ours         |
 | `pybricks_var_declare`             | `NAME`      | `X`                    | dark-square                 | darker      | white |            | pybricks-svg |
-| `pybricks_var_declare`             | `VALUE`     | `56`                   | field-input                 | white       | dark  |            | ours         |
 | `pybricks_var_set`                 | `NAME`      | `X`                    | pill-dropdown               | darker      | white |            | pybricks-svg |
-| `pybricks_var_set`                 | `VALUE`     | `57`                   | field-input                 | white       | dark  |            | ours         |
 | `pybricks_number`                  | `NUM`       | `56`                   | white-in-pill (shadow)      | white       | dark  |            | ours         |
-| `pybricks_string`                  | `TEXT`      | `hi`                   | white-square (inside pill)  | white       | dark  |            | ours         |
-| `pybricks_boolean`                 | `BOOL`      | `TRUE`                 | pill-dropdown               | darker      | white |            | ours         |
+| `pybricks_string`                  | `TEXT`      | `hi`                   | field-input                 | default     | default |          | ours         |
+| `pybricks_boolean`                 | `BOOL`      | `TRUE`                 | field-dropdown              | default     | default |          | ours         |
 | `pybricks_if`                      | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
 | `pybricks_if_else`                 | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
 | `pybricks_while`                   | `CONDITION` | `True`                 | white-square                | white       | dark  |            | ours         |
@@ -174,7 +189,7 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `pybricks_task`                    | `PARAMS`    | `a, b`                 | white-square                | white       | dark  |            | ours         |
 | `pybricks_function`                | `NAME`      | `normal`               | white-square                | white       | dark  |            | ours         |
 | `pybricks_function`                | `PARAMS`    | `speed`                | white-square                | white       | dark  |            | ours         |
-| `pybricks_multitask`               | `MODE`      | `race=True`            | pill-dropdown               | darker      | white |            | pybricks-svg |
+| `pybricks_multitask`               | `MODE`      | `race=True`            | field-dropdown              | default     | default |          | ours         |
 | `pybricks_call`                    | `ARGS`      | `20`                   | white-square                | white       | dark  |            | ours         |
 | `pybricks_method_call`             | `ARGS`      | `20`                   | white-square                | white       | dark  |            | ours         |
 | `pybricks_wait`                    | `TIME`      | `20`                   | white-in-pill               | darker      | white | `ms`       | pybricks-svg |
@@ -184,16 +199,35 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `pybricks_import_as`               | `MODULE`    | `robot`                | white-square                | white       | dark  |            | ours         |
 | `pybricks_import_as`               | `NAME`      | `attachment1`          | white-square                | white       | dark  |            | ours         |
 | `pybricks_import_as`               | `ALIAS`     | `attachment_a`         | white-square                | white       | dark  |            | ours         |
-| `pybricks_comment`                 | `TEXT`      | `# note`               | white-square                | white       | dark  |            | ours         |
+| `pybricks_comment`                 | `TEXT`      | `# note`               | multiline-input             | default     | default |          | ours         |
 | `pybricks_raw_code`                | `CODE`      | `ATTACHMENTS = [`      | white-square                | white       | dark  |            | ours         |
 
 `field_label` fields (`pybricks_call.NAME`, `pybricks_method_call.OBJ` / `METHOD`) are static text, not editable fields, so they have no row.
 
-`pybricks_wait`'s `TIME` field is a `FieldWhiteInPill` with the `ms` suffix (v2b.2b.d.4), matching `docs/pybricks-blocks/flow/pybricks_blockWaitTime.svg`: the number sits in a white square inside a darker pill, with `ms` as white text to its right, still inside the pill. The leading icon and divider are text placeholders (`wait |`) until v2d.1 ships real block icons.
+The `VALUE` positions on `pybricks_var_declare` and `pybricks_var_set` are
+value inputs, not fields, so they are not listed as fields in this table. Each
+gets a `pybricks_number` shadow by default.
 
-`pybricks_print`'s `TEXT` field is `FieldQuotedTextInPill`, a separate class from `FieldWhiteInPill`. The quotes are part of the field's render, not configurable prefix/suffix text, and the stored value is the raw string with no quotes. The quotes render around the field unconditionally, so `print(x)` and `print("x")` look identical on the block; the v2b.4 generator must disambiguate from the resolved table or a heuristic. `FieldWhiteInPill` is deliberately untouched — the numeric white-in-pill fields keep their existing layout. A future **v2b.2b.e** step migrates `FieldWhiteInPill` call sites to `input_value` + shadow; do not do that migration here.
+`pybricks_wait`'s `TIME` field is currently a `FieldWhiteInPill` with the `ms`
+suffix (v2b.2b.d.4), matching
+`docs/pybricks-blocks/flow/pybricks_blockWaitTime.svg`: the number sits in a
+white square inside a darker pill, with `ms` as white text to its right, still
+inside the pill. The next step, v2b.2b.e.1, migrates this and the remaining
+numeric fields to value slots; `FieldWhiteInPill` itself stays frozen. The
+leading icon and divider are text placeholders (`wait |`) until v2d.1 ships
+real block icons.
+
+`pybricks_print`'s `TEXT` field is `FieldQuotedTextInPill`, a separate class
+from `FieldWhiteInPill`. The quotes are part of the field's render, not
+configurable prefix/suffix text, and the stored value is the raw string with no
+quotes. The quotes render around the field unconditionally, so `print(x)` and
+`print("x")` look identical on the block; the v2b.4 generator must disambiguate
+from the resolved table or a heuristic.
 
 `pybricks_number`, `pybricks_string`, and `pybricks_boolean` are the three value reporters added in **v2b.2b.e**. `pybricks_number`'s fill is `#fff` (pure white, not block × 0.85) because it is a shadow inside a parent block. Its stroke derives from the parent block (× 0.75) via the renderer patch added in v2b.2b.e.
+
+`pybricks_comment.TEXT` is a multiline input whose displayed text wraps at
+word boundaries; the comment remains one string in one block.
 
 ## Not yet implemented
 
@@ -204,38 +238,17 @@ BLOCK_DESIGN.md and the roadmap name blocks that no file registers today. No row
   v2e. `pybricks_hub_light` itself ships in v2b.2b.d.2.
 - `pybricks_hub_display_text` / `.image` — v2e.7.
 - `pybricks_pid` — v2e.1.
-- `pybricks_hub_button` — Step 39.
+- `hub.buttons.pressed()` as a value reporter — v2b.2c.g.
 
-## Implementation recipe for v2b.2b
+## Migration status
 
-Order matters. Do not skip.
-
-1. **Confirm mechanism.** Pybricks draws pills as `<path>` with `rx =
-height / 2` arcs, not as `<rect rx="...">`. Two feasible approaches:
-   (a) subclass the field class and replace `borderRect_` with a `<path>`
-   in `initView()`, or (b) write a custom renderer that draws pill shapes
-   for specific field types. Ship one test rendering each shape and
-   asserting the rendered path.
-
-2. **Convert white-in-pill fields first.** Numeric literals in
-   `drive.straight` / `drive.turn` `AMOUNT` and `drive configure` `VALUE`.
-   Verify against the `150 mm/s` example above.
-
-3. **Convert pill dropdowns second.** Every `field_dropdown` whose value
-   is an enum.
-
-4. **Convert transparent square dropdowns third.** `drive speed`,
-   `towards`, `straight`.
-
-5. **Colour chit last.** `Color.RED` → `(●)` circle with swatch-grid
-   picker. Shipped in v2b.2b.d.2 as `FieldColourPill` enum mode
-   (`pybricks_hub_light`).
-
-6. **Verify against Pybricks screenshots.** Each converted block
-   compared side-by-side before merging.
-
-## Deferred from v1.5
-
-Every v1.5 block ships with a plain white `field_input` — no pills, no
-transparent squares. This file describes the v2b.2b target. Do not change
-shadow rendering or field rendering in v1.5.
+- The custom field classes and their current call sites are shipped; do not
+  recreate or reshape shared field classes when migrating a specific block.
+- v2b.2b.e migrated variable declaration and assignment values to
+  `input_value` slots with `pybricks_number` shadows.
+- v2b.2b.e.1 is the next migration: `wait.TIME`, `drive_move.AMOUNT`,
+  `drive_reset.DISTANCE` / `ANGLE`, `drive_configure.VALUE`,
+  `motor_run.SPEED` / `VALUE` / `DUTY`, and `motor_reset_angle.VALUE`.
+- Keep square dropdowns transparent and pill dropdowns dark (block × 0.85).
+- Verify rendered DOM geometry against the reference SVGs; do not use
+  screenshots for AI verification.
