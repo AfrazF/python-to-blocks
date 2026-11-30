@@ -1,3 +1,6 @@
+const MIN_SIDEBAR_WIDTH_PX = 120;
+const MAX_SIDEBAR_WIDTH_PX = 400;
+
 export function createSidebar(
   container: HTMLElement,
   initialFiles: string[],
@@ -133,7 +136,10 @@ export function createSidebar(
   });
 
   const onMouseMove = (event: MouseEvent) => {
-    container.style.width = `${Math.max(120, Math.min(400, event.clientX))}px`;
+    container.style.width = `${Math.max(
+      MIN_SIDEBAR_WIDTH_PX,
+      Math.min(MAX_SIDEBAR_WIDTH_PX, event.clientX),
+    )}px`;
   };
 
   const onMouseUp = () => {

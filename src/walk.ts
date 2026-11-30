@@ -60,6 +60,11 @@ type CollectedBody = {
   functions: BlockDescriptor[];
 };
 
+const DEFAULT_WHEEL_DIAMETER_MM = "56";
+const DEFAULT_AXLE_TRACK_MM = "112";
+const ROOT_BLOCK_MARGIN_PX = 40;
+const ROOT_BLOCK_STACK_GAP_PX = 32;
+
 function getParameters(source: string, parameterList: ParseNode): string {
   const parameters: string[] = [];
   const cursor = parameterList.cursor();
@@ -308,8 +313,16 @@ function collectHardwareBlock(
       ...descriptor.fields,
       LEFT: driveBaseArguments[0]?.text || "left",
       RIGHT: driveBaseArguments[1]?.text || "right",
-      WHEEL: resolveNumericArgument(source, driveBaseArguments[2], "56"),
-      TRACK: resolveNumericArgument(source, driveBaseArguments[3], "112"),
+      WHEEL: resolveNumericArgument(
+        source,
+        driveBaseArguments[2],
+        DEFAULT_WHEEL_DIAMETER_MM,
+      ),
+      TRACK: resolveNumericArgument(
+        source,
+        driveBaseArguments[3],
+        DEFAULT_AXLE_TRACK_MM,
+      ),
     };
   }
   return descriptor;
@@ -2395,7 +2408,7 @@ function placeRootBlock(
   bounds: Blockly.utils.Rect | null,
 ): void {
   if (descriptor.type === "pybricks_setup") {
-    block.moveBy(40, 40);
+    block.moveBy(ROOT_BLOCK_MARGIN_PX, ROOT_BLOCK_MARGIN_PX);
     return;
   }
 
@@ -2403,7 +2416,10 @@ function placeRootBlock(
   if (!bounds || !position) {
     return;
   }
-  block.moveBy(40 - position.x, bounds.bottom + 32 - position.y);
+  block.moveBy(
+    ROOT_BLOCK_MARGIN_PX - position.x,
+    bounds.bottom + ROOT_BLOCK_STACK_GAP_PX - position.y,
+  );
 }
 
 function materializeInputs(
