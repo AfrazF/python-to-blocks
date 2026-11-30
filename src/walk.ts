@@ -845,19 +845,15 @@ function readAwaitInner(node: ParseNode): ParseNode | undefined {
 }
 
 /**
- * Turns `await wait(<one positional argument>)` into a `pybricks_wait` block.
- * Returns undefined when the shape does not match, so the caller can fall back
- * to the generic await wrapper instead of throwing.
- *
- * The descriptor spans the whole `await wait(...)` expression, so revealing the
- * block selects the full line rather than just the inner call.
+ * Turns `wait(<one numeric positional argument>)` into a `pybricks_wait` block.
+ * The expression may be bare or wrapped in `await`.
  */
 function collectWaitCall(
   source: string,
   expression: ParseNode,
-  innerExpression: ParseNode,
+  callExpression: ParseNode,
 ): BlockDescriptor | undefined {
-  const call = readCallExpression(innerExpression);
+  const call = readCallExpression(callExpression);
   if (call?.callee.type.name !== "VariableName") {
     return undefined;
   }
@@ -1208,11 +1204,9 @@ function collectExpression(
       throw new Error("Await expressions must have an inner expression.");
     }
 
-    // `await wait(20)` becomes one Flow-orange block instead of an await wrapper
-    // around a `pybricks_call NAME=wait`. Matching the literal name is enough
-    // for v1.75.5 — the fixtures only ever call `wait` from `pybricks.tools`, so
-    // module resolution is not worth the extra machinery here. Anything other
-    // than exactly one positional argument falls through to the await wrapper.
+    // Matching the literal name is enough for v1.75.5 — the fixtures only ever
+    // call `wait` from `pybricks.tools`, so module resolution is not worth the
+    // extra machinery here.
     const waitDescriptor = collectWaitCall(source, expression, innerExpression);
     if (waitDescriptor) {
       return waitDescriptor;
@@ -1507,6 +1501,13 @@ function collectExpressionStatement(
         descriptor.inputs![`TASK${index}`] = [argumentDescriptor];
       });
       return descriptor;
+    }
+  }
+
+  if (expression.type.name === "CallExpression") {
+    const waitDescriptor = collectWaitCall(source, expression, expression);
+    if (waitDescriptor) {
+      return waitDescriptor;
     }
   }
 

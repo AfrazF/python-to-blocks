@@ -37,6 +37,13 @@ function collectRawBlocks(descriptors: BlockDescriptor[]): BlockDescriptor[] {
   }, []);
 }
 
+function collectAllBlocks(descriptors: BlockDescriptor[]): BlockDescriptor[] {
+  return descriptors.flatMap((descriptor) => [
+    descriptor,
+    ...Object.values(descriptor.inputs ?? {}).flatMap(collectAllBlocks),
+  ]);
+}
+
 const SNIPPET_LENGTH = 40;
 
 function lineNumberAt(source: string, offset: number): number {
@@ -113,4 +120,40 @@ it("fixtures stay at or below their raw block baseline", () => {
   expect(countRaw(attachBlocks)).toBe(0);
   expect(countRaw(mainBlocks)).toBeLessThanOrEqual(BASELINE_MAIN);
   expect(countRaw(runBlocks)).toBeLessThanOrEqual(BASELINE_RUN);
+});
+
+it("stress fixture keeps the supported edge cases out of raw blocks", () => {
+  const stressTest = readFileSync(
+    new URL("../fixtures/stress_test.py", import.meta.url),
+    "utf8",
+  );
+  const resolved = resolveProject({ "stress_test.py": stressTest });
+  const blocks = collectBlocks(stressTest, resolved["stress_test.py"]);
+  const allBlocks = collectAllBlocks(blocks);
+
+  expect(collectRawBlocks(blocks)).toEqual([]);
+  expect(
+    allBlocks.some(
+      (block) => block.type === "pybricks_wait" && block.fields?.TIME === "10",
+    ),
+  ).toBe(true);
+  expect(
+    allBlocks.some((block) => block.type === "pybricks_color_sensor_color"),
+  ).toBe(true);
+  expect(
+    allBlocks.some((block) => block.type === "pybricks_color_sensor_reflection"),
+  ).toBe(true);
+  expect(
+    allBlocks.some(
+      (block) =>
+        block.type === "pybricks_number" && block.fields?.NUM === "144.0",
+    ),
+  ).toBe(true);
+  expect(
+    allBlocks.some(
+      (block) =>
+        block.type === "pybricks_comment" &&
+        block.fields?.TEXT?.includes("This long comment"),
+    ),
+  ).toBe(true);
 });

@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@blockly/continuous-toolbox": "^13.4.0",
+    "@blockly/field-multilineinput": "13.3.0",
     "@lezer/python": "^1.1.19",
     "blockly": "^13.3.0",
     "monaco-editor": "^0.57.0"

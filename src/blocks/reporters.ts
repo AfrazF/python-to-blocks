@@ -31,14 +31,14 @@ Blockly.Blocks["pybricks_number"] = {
       colour: "#ff6680",
     });
 
-    // Constrain the text field to a narrow minimum so the pill stays compact.
+    // Keep a compact minimum while allowing longer numeric literals to fit.
     const field = this.getField("NUM") as Blockly.FieldTextInput | null;
     if (field) {
-      // Override getSize to report a narrow width matching the reference SVG.
+      // The pill adds its own horizontal padding around the field.
       const origGetSize = field.getSize.bind(field);
       field.getSize = () => {
         const size = origGetSize();
-        size.width = Math.min(size.width, 30);
+        size.width = Math.max(size.width, 30);
         return size;
       };
     }
