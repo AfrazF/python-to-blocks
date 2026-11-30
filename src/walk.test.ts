@@ -63,25 +63,41 @@ it("routes every motor run method to one block with the right mode", () => {
     return flat.find((block) => block.type === "pybricks_motor_run");
   };
 
-  expect(findRun("await motor.run_target(400, 360)")?.fields).toMatchObject({
-    MODE: "towards",
-    SPEED: "400",
-    VALUE: "360",
+  const target = findRun("await motor.run_target(400, 360)");
+  expect(target?.fields).toMatchObject({ MODE: "towards" });
+  expect(target?.inputs).toMatchObject({
+    SPEED: [
+      {
+        type: "pybricks_number_unit",
+        fields: { NUM: "400" },
+        extraState: { unit: "°/s" },
+      },
+    ],
+    VALUE: [
+      {
+        type: "pybricks_number_unit",
+        fields: { NUM: "360" },
+        extraState: { unit: "°" },
+      },
+    ],
   });
 
-  expect(findRun("await motor.run_angle(500, 90)")?.fields).toMatchObject({
-    MODE: "by",
-    SPEED: "500",
-    VALUE: "90",
+  const angle = findRun("await motor.run_angle(500, 90)");
+  expect(angle?.fields).toMatchObject({ MODE: "by" });
+  expect(angle?.inputs).toMatchObject({
+    SPEED: [{ fields: { NUM: "500" }, extraState: { unit: "°/s" } }],
+    VALUE: [{ fields: { NUM: "90" }, extraState: { unit: "°" } }],
   });
 
-  expect(
-    findRun("await motor.run_until_stalled(400, duty_limit=50)")?.fields,
-  ).toMatchObject({
-    MODE: "to end stop",
-    SPEED: "400",
-    VALUE: "50",
+  const stalled = findRun(
+    "await motor.run_until_stalled(400, duty_limit=50)",
+  );
+  expect(stalled?.fields).toMatchObject({ MODE: "to end stop" });
+  expect(stalled?.inputs).toMatchObject({
+    SPEED: [{ fields: { NUM: "400" }, extraState: { unit: "°/s" } }],
+    DUTY: [{ fields: { NUM: "50" }, extraState: { unit: "%" } }],
   });
+  expect(stalled?.inputs?.VALUE).toBeUndefined();
 });
 
 it("routes hub.light.on(Color.X) to the hub light block", () => {
@@ -199,29 +215,99 @@ it("falls through to the generic call block for print()", () => {
 it("routes await wait(20) to the wait block", () => {
   const blocks = collectBlocks("await wait(20)", {});
   const wait = blocks.find((block) => block.type === "pybricks_wait");
-  expect(wait?.fields).toMatchObject({ TIME: "20" });
+  expect(wait?.inputs?.TIME?.[0]).toMatchObject({
+    type: "pybricks_number_unit",
+    fields: { NUM: "20" },
+    extraState: { unit: "ms" },
+  });
 });
 
 it("routes bare wait(2000) to the wait block", () => {
   const blocks = collectBlocks("wait(2000)", {});
   const wait = blocks.find((block) => block.type === "pybricks_wait");
 
-  expect(wait?.fields).toMatchObject({ TIME: "2000" });
+  expect(wait?.inputs?.TIME?.[0]).toMatchObject({
+    type: "pybricks_number_unit",
+    fields: { NUM: "2000" },
+    extraState: { unit: "ms" },
+  });
   expect(blocks.some((block) => block.type === "pybricks_call")).toBe(false);
 });
 
-it("falls back to the await wrapper for a non-numeric wait argument", () => {
-  // The TIME field is a FieldNumber, which would coerce `x` to 0. The walker
-  // rejects non-numeric literals, so the statement falls back to the generic
-  // await wrapper around `pybricks_call NAME=wait` instead of showing a wrong
-  // number. Value inputs that accept reporters arrive with v2b.2b.e.
+it("preserves a variable reporter in the wait slot", () => {
+  const blocks = collectBlocks("await wait(delay)", {
+    delay: { kind: "variable", origin: "assignment" },
+  });
+  const wait = blocks.find((block) => block.type === "pybricks_wait");
+  expect(wait?.inputs?.TIME?.[0]).toMatchObject({
+    type: "pybricks_var_reporter",
+    fields: { NAME: "delay" },
+  });
+});
+
+it("falls back to raw code for a nonnumeric wait argument", () => {
   const blocks = collectBlocks("await wait(x)", {});
   expect(blocks.some((block) => block.type === "pybricks_wait")).toBe(false);
-  const awaitBlock = blocks.find((block) => block.type === "pybricks_await");
-  expect(awaitBlock?.inputs?.INNER?.[0]?.fields).toMatchObject({
-    NAME: "wait",
-    ARGS: "x",
+  expect(blocks.some((block) => block.type === "pybricks_raw_code")).toBe(true);
+});
+
+it("uses unit reporters for drive slots and raw for expressions", () => {
+  const resolved = {
+    base: {
+      kind: "variable" as const,
+      objectKind: "DriveBase" as const,
+      origin: "assignment" as const,
+    },
+  };
+  const move = collectBlocks("base.turn(90)", resolved).find(
+    (block) => block.type === "pybricks_drive_move",
+  );
+  expect(move?.inputs?.AMOUNT?.[0]).toMatchObject({
+    type: "pybricks_number_unit",
+    fields: { NUM: "90" },
+    extraState: { unit: "°" },
   });
+
+  const reset = collectBlocks("base.reset(10, 20)", resolved).find(
+    (block) => block.type === "pybricks_drive_reset",
+  );
+  expect(reset?.inputs).toMatchObject({
+    DISTANCE: [{ extraState: { unit: "mm" }, fields: { NUM: "10" } }],
+    ANGLE: [{ extraState: { unit: "°" }, fields: { NUM: "20" } }],
+  });
+
+  const configure = collectBlocks(
+    "base.settings(straight_speed=100)",
+    resolved,
+  ).find((block) => block.type === "pybricks_drive_configure");
+  expect(configure?.inputs?.VALUE?.[0]).toMatchObject({
+    type: "pybricks_number_unit",
+    fields: { NUM: "100" },
+    extraState: { unit: "mm/s" },
+  });
+
+  const expression = collectBlocks("base.straight(10 + 5)", resolved);
+  expect(expression.some((block) => block.type === "pybricks_raw_code")).toBe(
+    true,
+  );
+});
+
+it("falls back to raw code for expressions in motor unit slots", () => {
+  const resolved = {
+    motor: {
+      kind: "variable" as const,
+      objectKind: "Motor" as const,
+      origin: "assignment" as const,
+    },
+  };
+  const blocks = collectBlocks("await motor.run_angle(300, angle + 1)", resolved);
+  const containsRaw = (descriptors: typeof blocks): boolean =>
+    descriptors.some(
+      (block) =>
+        block.type === "pybricks_raw_code" ||
+        Object.values(block.inputs ?? {}).some(containsRaw),
+    );
+  expect(containsRaw(blocks)).toBe(true);
 });
 
 it("declares a top-level assignment as a dark-square name block", () => {
