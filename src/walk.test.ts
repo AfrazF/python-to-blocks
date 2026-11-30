@@ -202,6 +202,14 @@ it("routes await wait(20) to the wait block", () => {
   expect(wait?.fields).toMatchObject({ TIME: "20" });
 });
 
+it("routes bare wait(2000) to the wait block", () => {
+  const blocks = collectBlocks("wait(2000)", {});
+  const wait = blocks.find((block) => block.type === "pybricks_wait");
+
+  expect(wait?.fields).toMatchObject({ TIME: "2000" });
+  expect(blocks.some((block) => block.type === "pybricks_call")).toBe(false);
+});
+
 it("falls back to the await wrapper for a non-numeric wait argument", () => {
   // The TIME field is a FieldNumber, which would coerce `x` to 0. The walker
   // rejects non-numeric literals, so the statement falls back to the generic

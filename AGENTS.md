@@ -50,7 +50,7 @@ npm run test
 npm run build   # tsc + vite build, writes dist/index.html
 ```
 
-At the last audit, expected output was `Test Files 8 passed (8)` and `Tests 38 passed (38)`. Use the test runner's actual totals as the source of truth as tests change.
+At the last audit, expected output was `Test Files 8 passed (8)` and `Tests 40 passed (40)`. Use the test runner's actual totals as the source of truth as tests change.
 
 If either command fails on a clean checkout, STOP. Report the failure and do not start editing.
 
@@ -156,7 +156,7 @@ Follow `docs/GIT.md`. Message shape is `Step NN: <one line>`, no trailing period
 
 ## 7. What "done" means for a change
 
-1. `npm run test` passes — currently 8 files / 38 tests.
+1. `npm run test` passes — currently 8 files / 40 tests.
 2. `npm run build` succeeds and writes `dist/index.html`.
 3. In the browser, the changed behaviour works AND a previously-working behaviour still works: switch files, toggle the code panel, toggle the theme, click a block, click in Monaco.
 4. `dist/index.html` opens via `file://` with no console errors.
