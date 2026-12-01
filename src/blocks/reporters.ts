@@ -15,7 +15,9 @@ import { getFieldColours } from "../fields/colourUtils";
  * python_string — Data green (#00cc99). Toolbox: Operators → Text.
  *
  * python_boolean — Logic green (#21a176). Toolbox: Operators → Logic.
- *   Replaces stock logic_boolean in the toolbox.
+ *   Replaces stock logic_boolean in the toolbox. Output check is `null`, not
+ *   "Boolean": a "Boolean" check makes Blockly draw a hexagonal reporter, but
+ *   the reference SVG (`pybricks_blockLogicTrueFalse_false.svg`) is round.
  */
 
 class CenteredNumberField extends Blockly.FieldNumber {
@@ -169,7 +171,7 @@ Blockly.Blocks["python_boolean"] = {
           ],
         },
       ],
-      output: "Boolean",
+      output: null,
       colour: "#21a176",
     });
   },

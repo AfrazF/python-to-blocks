@@ -189,6 +189,7 @@ const toolboxXml = {
 
         { kind: "label", text: "Compare" },
                 { kind: "block", type: "python_logic_compare" },
+                { kind: "block", type: "python_logic_compare_double" },
 
         { kind: "label", text: "Logic" },
         { kind: "block", type: "python_boolean" },

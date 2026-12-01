@@ -73,11 +73,41 @@ Blockly.Blocks["python_logic_compare"] = {
     this.appendValueInput("B");
 
     this.setInputsInline(true);
-    this.setOutput(true, "Boolean");
+    // `null` check, not "Boolean": Python allows truthiness (`if 1:`), so the
+    // output must accept and emit any value. A "Boolean" check forces Blockly
+    // to draw a hexagonal reporter; `null` keeps the standard round shape.
+    this.setOutput(true, null);
     this.setColour("#21a176");
 
     setInputShadow(this, "A", "python_number", { NUM: 0 });
     setInputShadow(this, "B", "python_number", { NUM: 0 });
+  },
+};
+
+Blockly.Blocks["python_logic_compare_double"] = {
+  init() {
+    // Reference `pybricks_blockLogicCompareDouble.svg` is a chained comparison:
+    // `[3] [≤ ▾] [4] [≤ ▾] [5]` — three value slots, two operator dropdowns.
+    // Python evaluates this as `3 <= 4 and 4 <= 5`.
+    this.appendValueInput("A");
+    this.appendDummyInput("OP1").appendField(
+      new Blockly.FieldDropdown(COMPARE_OPTIONS),
+      "OP1",
+    );
+    this.appendValueInput("B");
+    this.appendDummyInput("OP2").appendField(
+      new Blockly.FieldDropdown(COMPARE_OPTIONS),
+      "OP2",
+    );
+    this.appendValueInput("C");
+
+    this.setInputsInline(true);
+    this.setOutput(true, null);
+    this.setColour("#21a176");
+
+    setInputShadow(this, "A", "python_number", { NUM: 0 });
+    setInputShadow(this, "B", "python_number", { NUM: 0 });
+    setInputShadow(this, "C", "python_number", { NUM: 0 });
   },
 };
 
@@ -91,7 +121,7 @@ Blockly.Blocks["python_logic_operation"] = {
     this.appendValueInput("B");
 
     this.setInputsInline(true);
-    this.setOutput(true, "Boolean");
+    this.setOutput(true, null);
     this.setColour("#21a176");
 
     setInputShadow(this, "A", "python_boolean", { BOOL: "TRUE" });
@@ -101,14 +131,16 @@ Blockly.Blocks["python_logic_operation"] = {
 
 Blockly.Blocks["python_logic_is_none"] = {
   init() {
-    this.appendValueInput("A");
+    // Reference `pybricks_blockLogicIsNone_not.svg` puts the dropdown first:
+    // `[not ▾] [true]`, not `[true] [not ▾]`.
     this.appendDummyInput("OP").appendField(
       new Blockly.FieldDropdown(IS_NONE_OPTIONS),
       "OP",
     );
+    this.appendValueInput("A");
 
     this.setInputsInline(true);
-    this.setOutput(true, "Boolean");
+    this.setOutput(true, null);
     this.setColour("#21a176");
 
     setInputShadow(this, "A", "python_number", { NUM: 0 });
@@ -117,6 +149,10 @@ Blockly.Blocks["python_logic_is_none"] = {
 
 Blockly.Blocks["python_logic_ternary"] = {
   init() {
+    // Reference `pybricks_blockLogicTernary.svg` is `[1] if [true] else [0]`:
+    // the two value slots are numbers and the condition sits between the
+    // keywords. Our earlier shape put the condition first, which read as
+    // "true if true else true" and matched no reference.
     this.appendValueInput("A");
     this.appendDummyInput().appendField("if");
     this.appendValueInput("B");
@@ -127,9 +163,9 @@ Blockly.Blocks["python_logic_ternary"] = {
     this.setOutput(true, null);
     this.setColour("#21a176");
 
-    setInputShadow(this, "A", "python_boolean", { BOOL: "TRUE" });
+    setInputShadow(this, "A", "python_number", { NUM: 0 });
     setInputShadow(this, "B", "python_boolean", { BOOL: "TRUE" });
-    setInputShadow(this, "C", "python_boolean", { BOOL: "TRUE" });
+    setInputShadow(this, "C", "python_number", { NUM: 0 });
   },
 };
 
