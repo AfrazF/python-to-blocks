@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_await"] = {
+Blockly.Blocks["python_await"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_await",
+      type: "python_await",
       message0: "await %1",
       args0: [{ type: "input_statement", name: "INNER" }],
       previousStatement: null,

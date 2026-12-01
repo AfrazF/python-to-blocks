@@ -35,7 +35,7 @@ it("creates a call block for a top-level expression statement", () => {
 
   renderFile("run_task(main())", workspace, {});
 
-  const callBlock = blocks.find((block) => block.type === "pybricks_call");
+  const callBlock = blocks.find((block) => block.type === "python_call");
   expect(callBlock?.fields.NAME).toBe("run_task");
 });
 
@@ -68,14 +68,14 @@ it("routes every motor run method to one block with the right mode", () => {
   expect(target?.inputs).toMatchObject({
     SPEED: [
       {
-        type: "pybricks_number_unit",
+        type: "python_number_unit",
         fields: { NUM: "400" },
         extraState: { unit: "°/s" },
       },
     ],
     VALUE: [
       {
-        type: "pybricks_number_unit",
+        type: "python_number_unit",
         fields: { NUM: "360" },
         extraState: { unit: "°" },
       },
@@ -120,7 +120,7 @@ it("falls back to raw code for an unrecognised hub light argument", () => {
   expect(blocks.some((block) => block.type === "pybricks_hub_light")).toBe(
     false,
   );
-  expect(blocks.some((block) => block.type === "pybricks_raw_code")).toBe(true);
+  expect(blocks.some((block) => block.type === "python_raw_code")).toBe(true);
 });
 
 it("routes ColorSensor(Port.X) to the color sensor setup block", () => {
@@ -172,51 +172,51 @@ it("falls back for a color sensor read on an untyped name", () => {
   expect(
     blocks.some((block) => block.type.startsWith("pybricks_color_sensor_")),
   ).toBe(false);
-  expect(blocks.some((block) => block.type === "pybricks_method_call")).toBe(
+  expect(blocks.some((block) => block.type === "python_method_call")).toBe(
     true,
   );
 });
 
 it('routes print("hello") to the print block with the quotes stripped', () => {
   const blocks = collectBlocks('print("hello")', {});
-  const print = blocks.find((block) => block.type === "pybricks_print");
+  const print = blocks.find((block) => block.type === "python_print");
   expect(print?.fields).toMatchObject({ TEXT: "hello" });
 });
 
 it("routes print(x) to the print block with the raw expression", () => {
   const blocks = collectBlocks("print(x)", {});
-  const print = blocks.find((block) => block.type === "pybricks_print");
+  const print = blocks.find((block) => block.type === "python_print");
   expect(print?.fields).toMatchObject({ TEXT: "x" });
 });
 
 it("falls through to the generic call block for print(a, b)", () => {
   // Multi-arg print is deferred. It must NOT go raw: run.py calls
   // `print("Mission error:", e)` and the acceptance test requires 0 raw blocks
-  // on run.py. The generic call path keeps it as `pybricks_call NAME=print`.
+  // on run.py. The generic call path keeps it as `python_call NAME=print`.
   const blocks = collectBlocks("print(a, b)", {});
-  expect(blocks.some((block) => block.type === "pybricks_print")).toBe(false);
-  const call = blocks.find((block) => block.type === "pybricks_call");
+  expect(blocks.some((block) => block.type === "python_print")).toBe(false);
+  const call = blocks.find((block) => block.type === "python_call");
   expect(call?.fields).toMatchObject({ NAME: "print" });
-  expect(blocks.some((block) => block.type === "pybricks_raw_code")).toBe(
+  expect(blocks.some((block) => block.type === "python_raw_code")).toBe(
     false,
   );
 });
 
 it("falls through to the generic call block for print()", () => {
   const blocks = collectBlocks("print()", {});
-  expect(blocks.some((block) => block.type === "pybricks_print")).toBe(false);
-  const call = blocks.find((block) => block.type === "pybricks_call");
+  expect(blocks.some((block) => block.type === "python_print")).toBe(false);
+  const call = blocks.find((block) => block.type === "python_call");
   expect(call?.fields).toMatchObject({ NAME: "print" });
-  expect(blocks.some((block) => block.type === "pybricks_raw_code")).toBe(
+  expect(blocks.some((block) => block.type === "python_raw_code")).toBe(
     false,
   );
 });
 
 it("routes await wait(20) to the wait block", () => {
   const blocks = collectBlocks("await wait(20)", {});
-  const wait = blocks.find((block) => block.type === "pybricks_wait");
+  const wait = blocks.find((block) => block.type === "python_wait");
   expect(wait?.inputs?.TIME?.[0]).toMatchObject({
-    type: "pybricks_number_unit",
+    type: "python_number_unit",
     fields: { NUM: "20" },
     extraState: { unit: "ms" },
   });
@@ -224,31 +224,31 @@ it("routes await wait(20) to the wait block", () => {
 
 it("routes bare wait(2000) to the wait block", () => {
   const blocks = collectBlocks("wait(2000)", {});
-  const wait = blocks.find((block) => block.type === "pybricks_wait");
+  const wait = blocks.find((block) => block.type === "python_wait");
 
   expect(wait?.inputs?.TIME?.[0]).toMatchObject({
-    type: "pybricks_number_unit",
+    type: "python_number_unit",
     fields: { NUM: "2000" },
     extraState: { unit: "ms" },
   });
-  expect(blocks.some((block) => block.type === "pybricks_call")).toBe(false);
+  expect(blocks.some((block) => block.type === "python_call")).toBe(false);
 });
 
 it("preserves a variable reporter in the wait slot", () => {
   const blocks = collectBlocks("await wait(delay)", {
     delay: { kind: "variable", origin: "assignment" },
   });
-  const wait = blocks.find((block) => block.type === "pybricks_wait");
+  const wait = blocks.find((block) => block.type === "python_wait");
   expect(wait?.inputs?.TIME?.[0]).toMatchObject({
-    type: "pybricks_var_reporter",
+    type: "python_var_reporter",
     fields: { NAME: "delay" },
   });
 });
 
 it("falls back to raw code for a nonnumeric wait argument", () => {
   const blocks = collectBlocks("await wait(x)", {});
-  expect(blocks.some((block) => block.type === "pybricks_wait")).toBe(false);
-  expect(blocks.some((block) => block.type === "pybricks_raw_code")).toBe(true);
+  expect(blocks.some((block) => block.type === "python_wait")).toBe(false);
+  expect(blocks.some((block) => block.type === "python_raw_code")).toBe(true);
 });
 
 it("uses unit reporters for drive slots and raw for expressions", () => {
@@ -263,7 +263,7 @@ it("uses unit reporters for drive slots and raw for expressions", () => {
     (block) => block.type === "pybricks_drive_move",
   );
   expect(move?.inputs?.AMOUNT?.[0]).toMatchObject({
-    type: "pybricks_number_unit",
+    type: "python_number_unit",
     fields: { NUM: "90" },
     extraState: { unit: "°" },
   });
@@ -281,13 +281,13 @@ it("uses unit reporters for drive slots and raw for expressions", () => {
     resolved,
   ).find((block) => block.type === "pybricks_drive_configure");
   expect(configure?.inputs?.VALUE?.[0]).toMatchObject({
-    type: "pybricks_number_unit",
+    type: "python_number_unit",
     fields: { NUM: "100" },
     extraState: { unit: "mm/s" },
   });
 
   const expression = collectBlocks("base.straight(10 + 5)", resolved);
-  expect(expression.some((block) => block.type === "pybricks_raw_code")).toBe(
+  expect(expression.some((block) => block.type === "python_raw_code")).toBe(
     true,
   );
 });
@@ -304,7 +304,7 @@ it("falls back to raw code for expressions in motor unit slots", () => {
   const containsRaw = (descriptors: typeof blocks): boolean =>
     descriptors.some(
       (block) =>
-        block.type === "pybricks_raw_code" ||
+        block.type === "python_raw_code" ||
         Object.values(block.inputs ?? {}).some(containsRaw),
     );
   expect(containsRaw(blocks)).toBe(true);
@@ -312,11 +312,11 @@ it("falls back to raw code for expressions in motor unit slots", () => {
 
 it("declares a top-level assignment as a dark-square name block", () => {
   const blocks = collectBlocks("X = 56", {});
-  const declare = blocks.find((block) => block.type === "pybricks_var_declare");
+  const declare = blocks.find((block) => block.type === "python_var_declare");
   expect(declare?.fields).toMatchObject({ NAME: "X" });
   // The value is a reporter in the VALUE slot, not a field.
   expect(declare?.inputs?.VALUE?.[0]).toMatchObject({
-    type: "pybricks_number",
+    type: "python_number",
     fields: { NUM: "56" },
   });
   // var_declare creates a name, so it has no dropdown to populate.
@@ -335,10 +335,10 @@ it("sets an in-function assignment with every resolved variable in the pill", ()
   const blocks = collectBlocks("def f():\n    X = 56\n", resolved);
   const set = blocks
     .flatMap((block) => block.inputs?.BODY ?? [])
-    .find((block) => block.type === "pybricks_var_set");
+    .find((block) => block.type === "python_var_set");
   expect(set?.fields).toMatchObject({ NAME: "X" });
   expect(set?.inputs?.VALUE?.[0]).toMatchObject({
-    type: "pybricks_number",
+    type: "python_number",
     fields: { NUM: "56" },
   });
   expect(set?.extraState).toEqual({ variables: ["X", "motor"] });
@@ -346,26 +346,26 @@ it("sets an in-function assignment with every resolved variable in the pill", ()
 
 it("maps string and boolean right-hand sides to their reporters", () => {
   const text = collectBlocks('X = "hi"', {}).find(
-    (block) => block.type === "pybricks_var_declare",
+    (block) => block.type === "python_var_declare",
   );
   expect(text?.inputs?.VALUE?.[0]).toMatchObject({
-    type: "pybricks_string",
+    type: "python_string",
     fields: { TEXT: "hi" },
   });
 
   const flag = collectBlocks("X = True", {}).find(
-    (block) => block.type === "pybricks_var_declare",
+    (block) => block.type === "python_var_declare",
   );
   expect(flag?.inputs?.VALUE?.[0]).toMatchObject({
-    type: "pybricks_boolean",
+    type: "python_boolean",
     fields: { BOOL: "TRUE" },
   });
 });
 
 it("falls back to raw for a non-literal assignment", () => {
   const blocks = collectBlocks("X = pick()", {});
-  expect(blocks.some((block) => block.type === "pybricks_var_declare")).toBe(
+  expect(blocks.some((block) => block.type === "python_var_declare")).toBe(
     false,
   );
-  expect(blocks.some((block) => block.type === "pybricks_raw_code")).toBe(true);
+  expect(blocks.some((block) => block.type === "python_raw_code")).toBe(true);
 });

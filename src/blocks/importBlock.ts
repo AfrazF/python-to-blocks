@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_import"] = {
+Blockly.Blocks["python_import"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_import",
+      type: "python_import",
       message0: "from %1 import %2",
       args0: [
         { type: "field_input", name: "MODULE", text: "" },
@@ -16,10 +16,10 @@ Blockly.Blocks["pybricks_import"] = {
   },
 };
 
-Blockly.Blocks["pybricks_import_as"] = {
+Blockly.Blocks["python_import_as"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_import_as",
+      type: "python_import_as",
       message0: "from %1 import %2 as %3",
       args0: [
         { type: "field_input", name: "MODULE", text: "" },

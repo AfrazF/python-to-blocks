@@ -457,7 +457,7 @@ function startWorkspace(): void {
 
   const revealBlockSource = (block: Blockly.Block): void => {
     // The setup hat spans the whole file, so highlighting it is noise.
-    if (block.type === "pybricks_setup") {
+    if (block.type === "python_setup") {
       return;
     }
 
@@ -521,7 +521,7 @@ function startWorkspace(): void {
   const findCommentOwner = (offset: number): Blockly.Block | null => {
     let best: CommentRanged | null = null;
     for (const block of workspace.getAllBlocks(false) as CommentRanged[]) {
-      if (block.type === "pybricks_setup") {
+      if (block.type === "python_setup") {
         continue;
       }
       const { commentSourceStart, commentSourceEnd } = block;
@@ -598,7 +598,7 @@ function startWorkspace(): void {
     }
 
     editor.clearCommentHighlight();
-    if (block.type === "pybricks_setup") {
+    if (block.type === "python_setup") {
       // The hat spans the whole file, so revealBlockSource() returns early and
       // no cursor event fires to close a Monaco-opened bubble. Every other
       // block moves the cursor, and the reverse-sync debounce closes it.
@@ -717,7 +717,7 @@ function startWorkspace(): void {
       return;
     }
 
-    if (block.type === "pybricks_var_set") {
+    if (block.type === "python_var_set") {
       const nameField = block.getField("NAME") as Blockly.Field | null;
       if (!nameField || nameField.getValue() !== "variable") {
         return;
@@ -849,7 +849,7 @@ function startWorkspace(): void {
 
       const allBlocks = workspace
         .getAllBlocks(false)
-        .filter((block) => block.type !== "pybricks_setup") as Ranged[];
+        .filter((block) => block.type !== "python_setup") as Ranged[];
 
       // 1. Narrow ranges first: the innermost block containing the cursor.
       const narrow = allBlocks.filter(

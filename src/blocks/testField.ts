@@ -1,10 +1,10 @@
 import * as Blockly from "blockly";
 import { FieldWhiteInPill } from "../fields/FieldWhiteInPill";
 
-Blockly.Blocks["pybricks_test_fields"] = {
+Blockly.Blocks["python_test_fields"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_test_fields",
+      type: "python_test_fields",
       message0: "test  %1   %2   %3   %4",
       args0: [
         {

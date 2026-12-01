@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_pass"] = {
+Blockly.Blocks["python_pass"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_pass",
+      type: "python_pass",
       message0: "pass",
       previousStatement: null,
       nextStatement: null,

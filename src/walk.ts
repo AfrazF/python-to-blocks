@@ -104,7 +104,7 @@ function getParameters(source: string, parameterList: ParseNode): string {
 
 function rawDescriptor(source: string, node: ParseNode): BlockDescriptor {
   return {
-    type: "pybricks_raw_code",
+    type: "python_raw_code",
     fields: { CODE: source.slice(node.from, node.to) },
     sourceStart: node.from,
     sourceEnd: node.to,
@@ -143,8 +143,8 @@ export function collectPythonMathArithmetic(
 /**
  * Builds the reporter descriptor for a variable's right-hand side.
  *
- * Only literals get a reporter block: numbers become `pybricks_number`,
- * strings `pybricks_string`, and `True`/`False` `pybricks_boolean`. Anything
+ * Only literals get a reporter block: numbers become `python_number`,
+ * strings `python_string`, and `True`/`False` `python_boolean`. Anything
  * else returns `undefined` so the caller falls back to raw code — the Python
  * text is preserved, never dropped.
  */
@@ -156,7 +156,7 @@ function collectValueReporter(
 
   if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
     return {
-      type: "pybricks_number",
+      type: "python_number",
       fields: { NUM: trimmed },
       sourceStart: node.from,
       sourceEnd: node.to,
@@ -165,7 +165,7 @@ function collectValueReporter(
 
   if (/^["'].*["']$/s.test(trimmed)) {
     return {
-      type: "pybricks_string",
+      type: "python_string",
       fields: { TEXT: trimmed.slice(1, -1) },
       sourceStart: node.from,
       sourceEnd: node.to,
@@ -174,7 +174,7 @@ function collectValueReporter(
 
   if (trimmed === "True" || trimmed === "False") {
     return {
-      type: "pybricks_boolean",
+      type: "python_boolean",
       fields: { BOOL: trimmed === "True" ? "TRUE" : "FALSE" },
       sourceStart: node.from,
       sourceEnd: node.to,
@@ -233,7 +233,7 @@ function collectVariableBlock(
   }
 
   const descriptor: BlockDescriptor = {
-    type: topLevel ? "pybricks_var_declare" : "pybricks_var_set",
+    type: topLevel ? "python_var_declare" : "python_var_set",
     fields: { NAME: name },
     inputs: { VALUE: [valueDescriptor] },
     sourceStart: node.from,
@@ -544,7 +544,7 @@ function collectNumericUnitReporter(
 
   if (/^-?\d+(\.\d+)?$/.test(text)) {
     return {
-      type: "pybricks_number_unit",
+      type: "python_number_unit",
       fields: { NUM: text },
       extraState: { unit },
       ...range,
@@ -554,7 +554,7 @@ function collectNumericUnitReporter(
   const entry = resolved[text];
   if (entry && (entry.kind === "variable" || entry.objectKind)) {
     return {
-      type: "pybricks_var_reporter",
+      type: "python_var_reporter",
       fields: { NAME: text },
       ...range,
     };
@@ -644,7 +644,7 @@ function getColorSensorNames(resolved: ResolvedTable): string[] {
  *
  * Called from `collectBody`'s AssignStatement branch before
  * `collectHardwareBlock`, so a color sensor assignment never falls through to
- * `pybricks_var_declare`. Only the exact shape is accepted: one positional
+ * `python_var_declare`. Only the exact shape is accepted: one positional
  * `Port.<letter>` argument and no keywords. Anything else returns `undefined`
  * and the caller falls back to the variable block.
  */
@@ -909,7 +909,7 @@ function readAwaitInner(node: ParseNode): ParseNode | undefined {
 }
 
 /**
- * Turns `wait(<one numeric positional argument>)` into a `pybricks_wait` block.
+ * Turns `wait(<one numeric positional argument>)` into a `python_wait` block.
  * The expression may be bare or wrapped in `await`.
  */
 function collectWaitCall(
@@ -939,7 +939,7 @@ function collectWaitCall(
   }
 
   return {
-    type: "pybricks_wait",
+    type: "python_wait",
     inputs: { TIME: [reporter] },
     sourceStart: expression.from,
     sourceEnd: expression.to,
@@ -947,7 +947,7 @@ function collectWaitCall(
 }
 
 /**
- * Turns `print(<one positional argument>)` into a `pybricks_print` block.
+ * Turns `print(<one positional argument>)` into a `python_print` block.
  * Returns undefined when the shape does not match, so the caller falls through
  * to the generic call block (and ultimately raw code).
  *
@@ -975,7 +975,7 @@ function collectPrintCall(
   );
   if (positional.length !== 1 || Object.keys(keywords).length > 0) {
     // Multi-arg print is deferred. Returning undefined lets the statement fall
-    // through to the generic `pybricks_call NAME=print` block, which keeps the
+    // through to the generic `python_call NAME=print` block, which keeps the
     // raw-block count on the four main fixtures unchanged (run.py calls
     // `print("Mission error:", e)`).
     return undefined;
@@ -990,7 +990,7 @@ function collectPrintCall(
   const text = isStringLiteral ? raw.slice(1, -1) : raw;
 
   return {
-    type: "pybricks_print",
+    type: "python_print",
     fields: { TEXT: text },
     sourceStart: expression.from,
     sourceEnd: expression.to,
@@ -1290,7 +1290,7 @@ function collectExpression(
     }
 
     return {
-      type: "pybricks_await",
+      type: "python_await",
       inputs: {
         INNER: [collectExpression(source, innerExpression, resolved)],
       },
@@ -1328,7 +1328,7 @@ function collectExpression(
 
     if (call?.callee.type.name === "VariableName") {
       return {
-        type: "pybricks_call",
+        type: "python_call",
         fields: {
           NAME: source.slice(call.callee.from, call.callee.to),
           ARGS: getCallArguments(source, call.argumentList),
@@ -1526,7 +1526,7 @@ function collectExpression(
 
       if (objectName && memberName) {
         return {
-          type: "pybricks_method_call",
+          type: "python_method_call",
           fields: {
             OBJ: objectName,
             METHOD: memberName,
@@ -1621,7 +1621,7 @@ function collectExpressionStatement(
 
   // `print(...)` is a plain statement call. Check it before the generic
   // expression dispatch so a single-argument print lands on its own block
-  // instead of `pybricks_call NAME=print`.
+  // instead of `python_call NAME=print`.
   if (expression.type.name === "CallExpression") {
     const printDescriptor = collectPrintCall(source, expression);
     if (printDescriptor) {
@@ -1709,7 +1709,7 @@ function collectImportBlocks(
   }
 
   return parsedImport.bindings.map((binding) => ({
-    type: binding.alias ? "pybricks_import_as" : "pybricks_import",
+    type: binding.alias ? "python_import_as" : "python_import",
     fields: {
       MODULE: parsedImport.moduleName,
       NAME: binding.name,
@@ -1767,7 +1767,7 @@ function collectFunctionBlock(
   }
 
   const descriptor: BlockDescriptor = {
-    type: isAsync ? "pybricks_task" : "pybricks_function",
+    type: isAsync ? "python_task" : "python_function",
     fields: { NAME: functionName, PARAMS: parameters },
     sourceStart: functionNode.from,
     sourceEnd: functionNode.to,
@@ -1819,7 +1819,7 @@ function collectForBlock(
   }
 
   const descriptor: BlockDescriptor = {
-    type: "pybricks_for",
+    type: "python_for",
     fields: {
       LOOP_VAR: source.slice(forTokenEnd, inToken.from).trim(),
       ITERABLE: source.slice(inToken.to, body.from).trim(),
@@ -1873,7 +1873,7 @@ function collectWhileBlock(
   }
 
   const descriptor: BlockDescriptor = {
-    type: "pybricks_while",
+    type: "python_while",
     fields: { CONDITION: source.slice(whileTokenEnd, body.from).trim() },
     inputs: {},
     sourceStart: node.from,
@@ -1981,7 +1981,7 @@ function collectIfBlock(
 
     const hasElse = tail !== undefined || tailBody !== undefined;
     const descriptor: BlockDescriptor = {
-      type: hasElse ? "pybricks_if_else" : "pybricks_if",
+      type: hasElse ? "python_if_else" : "python_if",
       fields: {
         CONDITION: source
           .slice(branch.condition.from, branch.condition.to)
@@ -2109,7 +2109,7 @@ function collectTryExceptBlock(
   }
 
   const descriptor: BlockDescriptor = {
-    type: "pybricks_try_except",
+    type: "python_try_except",
     fields: {
       EXCEPTION:
         exceptionType === undefined
@@ -2218,7 +2218,7 @@ function collectBody(
         // type is transparent — multitask, task, function, and import blocks
         // keep the comment on themselves.
         let target = statements.at(-1)!;
-        while (target.type === "pybricks_await" && target.inputs?.INNER?.[0]) {
+        while (target.type === "python_await" && target.inputs?.INNER?.[0]) {
           target = target.inputs.INNER[0];
         }
         target.commentText = commentText.replace(/^# ?/, "");
@@ -2228,7 +2228,7 @@ function collectBody(
       }
 
       statements.push({
-        type: "pybricks_comment",
+        type: "python_comment",
         fields: { TEXT: commentText },
         sourceStart: commentNode.from,
         sourceEnd: commentNode.to,
@@ -2290,7 +2290,7 @@ function collectBody(
     } else if (cursor.name === "PassStatement") {
       blocks = [
         {
-          type: "pybricks_pass",
+          type: "python_pass",
           sourceStart: cursor.node.from,
           sourceEnd: cursor.node.to,
         },
@@ -2340,7 +2340,7 @@ function collectBody(
     } else if (cursor.name === "ReturnStatement") {
       blocks = [
         {
-          type: "pybricks_return",
+          type: "python_return",
           fields: { VALUE: collectKeywordValueText(source, cursor.node) },
           sourceStart: cursor.node.from,
           sourceEnd: cursor.node.to,
@@ -2349,7 +2349,7 @@ function collectBody(
     } else if (cursor.name === "RaiseStatement") {
       blocks = [
         {
-          type: "pybricks_raise",
+          type: "python_raise",
           fields: { VALUE: collectKeywordValueText(source, cursor.node) },
           sourceStart: cursor.node.from,
           sourceEnd: cursor.node.to,
@@ -2376,7 +2376,7 @@ export function collectBlocks(
 ): BlockDescriptor[] {
   const tree = parser.parse(source);
   const setup: BlockDescriptor = {
-    type: "pybricks_setup",
+    type: "python_setup",
     sourceStart: 0,
     sourceEnd: source.length,
   };
@@ -2494,7 +2494,7 @@ function placeRootBlock(
   descriptor: BlockDescriptor,
   bounds: Blockly.utils.Rect | null,
 ): void {
-  if (descriptor.type === "pybricks_setup") {
+  if (descriptor.type === "python_setup") {
     block.moveBy(ROOT_BLOCK_MARGIN_PX, ROOT_BLOCK_MARGIN_PX);
     return;
   }
@@ -2532,8 +2532,8 @@ function materializeInputs(
         throw new Error(`Value block ${child.type} needs an output.`);
       }
       childBlock.outputConnection.connect(input.connection);
-      // Reporter blocks wired from parsed source (pybricks_number, pybricks_string,
-      // pybricks_boolean) must render at shadow size, identical to the default
+      // Reporter blocks wired from parsed source (python_number, python_string,
+      // python_boolean) must render at shadow size, identical to the default
       // shadow that setShadowState produces. Without this, Zelos uses the full
       // block height (r=20, h=40) instead of the compressed shadow height (r=16, h=32).
       childBlock.setShadow(true);
@@ -2569,7 +2569,7 @@ function materialize(
     } else {
       placeRootBlock(block, descriptor, bounds);
       // The hat starts the top-level chain; functions stay on their own.
-      if (descriptor.type === "pybricks_setup") {
+      if (descriptor.type === "python_setup") {
         connection = block.nextConnection ?? null;
       }
     }

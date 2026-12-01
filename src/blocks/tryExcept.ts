@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_try_except"] = {
+Blockly.Blocks["python_try_except"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_try_except",
+      type: "python_try_except",
       message0: "try",
       args0: [],
       message1: "%1",

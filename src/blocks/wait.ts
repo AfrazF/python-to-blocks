@@ -10,7 +10,7 @@ import { setNumberUnitShadow } from "./shadows";
 // ships real block icons. The `wait` after the divider is the block's own
 // label — the placeholder and the label are two separate words, matching the
 // reference SVG's icon-then-`wait` layout.
-Blockly.Blocks["pybricks_wait"] = {
+Blockly.Blocks["python_wait"] = {
   init() {
     this.appendDummyInput("WAIT_ROW")
       .appendField("wait |")

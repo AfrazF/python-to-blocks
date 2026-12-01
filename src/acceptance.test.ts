@@ -18,7 +18,7 @@ const BASELINE_RUN = 3;
 
 function countRaw(descriptors: BlockDescriptor[]): number {
   return descriptors.reduce((sum, descriptor) => {
-    const own = descriptor.type === "pybricks_raw_code" ? 1 : 0;
+    const own = descriptor.type === "python_raw_code" ? 1 : 0;
     const nested = Object.values(descriptor.inputs ?? {}).flatMap(countRaw);
     return sum + own + nested.reduce((a, b) => a + b, 0);
   }, 0);
@@ -27,7 +27,7 @@ function countRaw(descriptors: BlockDescriptor[]): number {
 /** Every raw block in the tree, in walk order, with its source range. */
 function collectRawBlocks(descriptors: BlockDescriptor[]): BlockDescriptor[] {
   return descriptors.reduce<BlockDescriptor[]>((found, descriptor) => {
-    if (descriptor.type === "pybricks_raw_code") {
+    if (descriptor.type === "python_raw_code") {
       found.push(descriptor);
     }
     for (const children of Object.values(descriptor.inputs ?? {})) {
@@ -135,8 +135,8 @@ it("stress fixture keeps the supported edge cases out of raw blocks", () => {
   expect(
     allBlocks.some(
       (block) =>
-        block.type === "pybricks_wait" &&
-        block.inputs?.TIME?.[0]?.type === "pybricks_number_unit" &&
+        block.type === "python_wait" &&
+        block.inputs?.TIME?.[0]?.type === "python_number_unit" &&
         block.inputs?.TIME?.[0]?.fields?.NUM === "10" &&
         block.inputs?.TIME?.[0]?.extraState?.unit === "ms",
     ),
@@ -150,13 +150,13 @@ it("stress fixture keeps the supported edge cases out of raw blocks", () => {
   expect(
     allBlocks.some(
       (block) =>
-        block.type === "pybricks_number" && block.fields?.NUM === "144.0",
+        block.type === "python_number" && block.fields?.NUM === "144.0",
     ),
   ).toBe(true);
   expect(
     allBlocks.some(
       (block) =>
-        block.type === "pybricks_comment" &&
+        block.type === "python_comment" &&
         block.fields?.TEXT?.includes("This long comment"),
     ),
   ).toBe(true);

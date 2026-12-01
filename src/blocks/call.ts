@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_call"] = {
+Blockly.Blocks["python_call"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_call",
+      type: "python_call",
       message0: "%1(%2)",
       args0: [
         { type: "field_label", name: "NAME", text: "" },
@@ -16,10 +16,10 @@ Blockly.Blocks["pybricks_call"] = {
   },
 };
 
-Blockly.Blocks["pybricks_method_call"] = {
+Blockly.Blocks["python_method_call"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_method_call",
+      type: "python_method_call",
       message0: "%1.%2(%3)",
       args0: [
         { type: "field_label", name: "OBJ", text: "" },

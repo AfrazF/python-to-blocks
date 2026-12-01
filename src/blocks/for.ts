@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_for"] = {
+Blockly.Blocks["python_for"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_for",
+      type: "python_for",
       message0: "for %1 in %2 do",
       args0: [
         { type: "field_input", name: "LOOP_VAR", text: "i" },

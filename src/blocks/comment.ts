@@ -57,7 +57,7 @@ class WrappedCommentField extends FieldMultilineInput {
   }
 }
 
-Blockly.Blocks["pybricks_comment"] = {
+Blockly.Blocks["python_comment"] = {
   init() {
     this.appendDummyInput("COMMENT_ROW").appendField(
       new WrappedCommentField(""),

@@ -110,7 +110,7 @@ const toolboxXml = {
       colour: "#ffbf00",
       contents: [
         { kind: "block", type: "pybricks_hub" },
-        { kind: "block", type: "pybricks_test_fields" },
+        { kind: "block", type: "python_test_fields" },
         { kind: "block", type: "pybricks_motor_setup" },
         { kind: "block", type: "pybricks_drivebase_setup" },
         { kind: "block", type: "pybricks_color_sensor_setup" },
@@ -133,7 +133,7 @@ const toolboxXml = {
         { kind: "block", type: "pybricks_motor_stop" },
 
         { kind: "label", text: "Terminal" },
-        { kind: "block", type: "pybricks_print" },
+        { kind: "block", type: "python_print" },
       ],
     },
     {
@@ -169,9 +169,9 @@ const toolboxXml = {
       name: "Control",
       colour: "#ffab19",
       contents: [
-        { kind: "block", type: "pybricks_if" },
-        { kind: "block", type: "pybricks_while" },
-        { kind: "block", type: "pybricks_wait" },
+        { kind: "block", type: "python_if" },
+        { kind: "block", type: "python_while" },
+        { kind: "block", type: "python_wait" },
       ],
     },
     {
@@ -187,13 +187,13 @@ const toolboxXml = {
                 { kind: "block", type: "python_logic_compare" },
 
         { kind: "label", text: "Logic" },
-        { kind: "block", type: "pybricks_boolean" },
+        { kind: "block", type: "python_boolean" },
                 { kind: "block", type: "python_logic_operation" },
                 { kind: "block", type: "python_logic_is_none" },
                 { kind: "block", type: "python_logic_ternary" },
 
         { kind: "label", text: "Text" },
-        { kind: "block", type: "pybricks_string" },
+        { kind: "block", type: "python_string" },
         { kind: "label", text: "Lists" },
       ],
     },
@@ -202,9 +202,9 @@ const toolboxXml = {
       name: "Variables",
       colour: "#ff6680",
       contents: [
-        { kind: "block", type: "pybricks_var_declare" },
-        { kind: "block", type: "pybricks_var_set" },
-        { kind: "block", type: "pybricks_var_reporter" },
+        { kind: "block", type: "python_var_declare" },
+        { kind: "block", type: "python_var_set" },
+        { kind: "block", type: "python_var_reporter" },
       ],
     },
     {
@@ -212,8 +212,8 @@ const toolboxXml = {
       name: "Functions",
       colour: "#ff6680",
       contents: [
-        { kind: "block", type: "pybricks_task" },
-        { kind: "block", type: "pybricks_call" },
+        { kind: "block", type: "python_task" },
+        { kind: "block", type: "python_call" },
       ],
     },
   ],

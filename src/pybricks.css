@@ -1,4 +1,4 @@
-.pybricks_var_reporter > .blocklyPath {
+.python_var_reporter > .blocklyPath {
   fill: #ff6680;
 }
 
@@ -52,27 +52,27 @@
 /* --- Variable reporter chips --- */
 
 /* Chip body is pink; hide the white field rect so the block fill shows through */
-.pybricks_var_reporter .blocklyEditableText > rect,
-.pybricks_var_reporter .blocklyNonEditableText > rect {
+.python_var_reporter .blocklyEditableText > rect,
+.python_var_reporter .blocklyNonEditableText > rect {
   fill: transparent;
 }
 
 /* White text on pink chip, overriding the default field text colour */
-.pybricks_var_reporter .blocklyEditableText > text,
-.pybricks_var_reporter .blocklyNonEditableText > text,
-.pybricks_var_reporter .blocklyText {
+.python_var_reporter .blocklyEditableText > text,
+.python_var_reporter .blocklyNonEditableText > text,
+.python_var_reporter .blocklyText {
   fill: #fff;
 }
 
 /* Chip feels draggable */
-.pybricks_var_reporter .blocklyPath,
-.pybricks_var_reporter .blocklyText,
-.pybricks_var_reporter .blocklyEditableText {
+.python_var_reporter .blocklyPath,
+.python_var_reporter .blocklyText,
+.python_var_reporter .blocklyEditableText {
   cursor: grab;
 }
-.pybricks_var_reporter .blocklyPath:active,
-.pybricks_var_reporter .blocklyText:active,
-.pybricks_var_reporter .blocklyEditableText:active {
+.python_var_reporter .blocklyPath:active,
+.python_var_reporter .blocklyText:active,
+.python_var_reporter .blocklyEditableText:active {
   cursor: grabbing;
 }
 
@@ -83,8 +83,8 @@
   cursor: text;
 }
 
-.pybricks_var_reporter.blocklyBlock .blocklyField.blocklyEditableField > text,
-.pybricks_var_reporter.blocklyBlock
+.python_var_reporter.blocklyBlock .blocklyField.blocklyEditableField > text,
+.python_var_reporter.blocklyBlock
   .blocklyField.blocklyNonEditableField
   > text {
   fill: #fff;

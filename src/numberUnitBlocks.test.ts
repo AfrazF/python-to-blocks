@@ -19,7 +19,7 @@ function expectUnitShadow(
 ): void {
   expect(block.getInput(inputName)?.connection?.getShadowState()).toMatchObject(
     {
-      type: "pybricks_number_unit",
+      type: "python_number_unit",
       fields: { NUM: value },
       extraState: { unit },
     },
@@ -28,7 +28,7 @@ function expectUnitShadow(
 
 it("creates unit-aware inputs with their defaults and updates their units", () => {
   const workspace = new Blockly.Workspace();
-  const wait = workspace.newBlock("pybricks_wait");
+  const wait = workspace.newBlock("python_wait");
   expect(wait.getInput("TIME")?.connection?.type).toBe(
     Blockly.ConnectionType.INPUT_VALUE,
   );
@@ -72,7 +72,7 @@ it("creates unit-aware inputs with their defaults and updates their units", () =
 
 it("computes a unit shadow's colour from its parent block", () => {
   const workspace = new Blockly.Workspace();
-  const wait = workspace.newBlock("pybricks_wait");
+  const wait = workspace.newBlock("python_wait");
   const unitNumber = wait.getInputTargetBlock("TIME") as
     | (Blockly.Block & { onchange?: () => void })
     | null;
@@ -86,9 +86,9 @@ it("computes a unit shadow's colour from its parent block", () => {
 
 it("restores a unit shadow after a reporter is disconnected", () => {
   const workspace = new Blockly.Workspace();
-  const wait = workspace.newBlock("pybricks_wait");
+  const wait = workspace.newBlock("python_wait");
   const connection = wait.getInput("TIME")?.connection;
-  const reporter = workspace.newBlock("pybricks_var_reporter");
+  const reporter = workspace.newBlock("python_var_reporter");
   reporter.outputConnection?.connect(connection!);
 
   expect(connection?.targetBlock()).toBe(reporter);
@@ -100,7 +100,7 @@ it("restores a unit shadow after a reporter is disconnected", () => {
 
 it("keeps the plain number reporter numeric and centers its field", () => {
   const workspace = new Blockly.Workspace();
-  const number = workspace.newBlock("pybricks_number");
+  const number = workspace.newBlock("python_number");
   const field = number.getField("NUM");
   field?.setValue("56");
 
@@ -112,7 +112,7 @@ it("keeps the plain number reporter numeric and centers its field", () => {
 
 it("keeps unit reporter fields numeric and restores their unit label", () => {
   const workspace = new Blockly.Workspace();
-  const number = workspace.newBlock("pybricks_number_unit");
+  const number = workspace.newBlock("python_number_unit");
   number.loadExtraState?.({ unit: "mm" });
   const field = number.getField("NUM");
 
