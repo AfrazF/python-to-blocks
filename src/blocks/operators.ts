@@ -48,13 +48,15 @@ const IS_NONE_OPTIONS: [string, string][] = [
   ["not", "not"],
 ];
 
+// Display labels are friendly math symbols; the second string is the Python
+// operator the code generator must emit. Never change the second string.
 const ARITHMETIC_OPTIONS: [string, string][] = [
   ["+", "+"],
-  ["-", "-"],
-  ["*", "*"],
-  ["/", "/"],
+  ["−", "-"],
+  ["×", "*"],
+  ["÷", "/"],
   ["//", "//"],
-  ["**", "**"],
+  ["^", "**"],
 ];
 
 Blockly.Blocks["python_logic_compare"] = {
