@@ -18,6 +18,14 @@
 .blocklyDropdownText {
   fill: #fff !important;
 }
+
+/* Matches Pybricks' blockimg.css: dropdown menu items use the same face as
+   block text. Without this they fall back to Blockly's default Arial stack. */
+.blocklyWidgetDiv .goog-menuitem,
+.blocklyDropDownDiv .goog-menuitem,
+.blocklyDropDownDiv .blocklyMenuItem {
+  font-family: "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
+}
 .blocklyText.blocklyBubbleText {
   fill: #575e75;
 }
