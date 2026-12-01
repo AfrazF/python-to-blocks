@@ -177,6 +177,7 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `python_string`                  | `TEXT`      | `hi`                   | field-input                 | default     | default |          | ours         |
 | `python_boolean`                 | `BOOL`      | `TRUE`                 | field-dropdown              | default     | default |          | ours         |
 | `python_logic_compare`             | `OP`        | `==`                   | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
+| `python_logic_compare_double`      | `OP1`/`OP2` | `<=`                   | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_logic_operation`           | `OP`        | `and`                  | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_logic_is_none`             | `OP`        | `is None`              | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_logic_ternary`             | —           | `if` / `else`          | plain text                  | (n/a)       | dark  |          | pybricks-svg |
