@@ -1,9 +1,14 @@
+/* Matches Pybricks' blockimg.css exactly:
+   `font: bold 12pt "Helvetica Neue", "Segoe UI", Helvetica, sans-serif`.
+   The generic system stack that used to live here put `-apple-system` and
+   `BlinkMacSystemFont` ahead of "Segoe UI", which changed the resolved face on
+   macOS and shifted text metrics away from the reference SVGs. */
 .blocklySvg,
 .blocklyText,
 .blocklyHtmlInput {
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
-    Cantarell, "Open Sans", "Helvetica Neue", sans-serif !important;
+  font-family: "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
+  font-weight: bold;
+  font-size: 12pt;
 }
 
 /* Transparent square dropdowns show the block colour through, with a visible
@@ -25,10 +30,10 @@
   visibility: hidden !important;
 }
 
-/* Matches Pybricks' blockimg.css. The font-family needs !important to beat the
-   app-wide .blocklyHtmlInput rule above, which is also !important. */
+/* Matches Pybricks' blockimg.css. No !important needed now that the app-wide
+   rule above uses the same family. */
 .blocklyHtmlInput {
-  font-family: "Helvetica Neue", "Segoe UI", Helvetica, sans-serif !important;
+  font-family: "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
   font-weight: bold;
   color: #575e75;
 }
