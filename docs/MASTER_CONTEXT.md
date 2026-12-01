@@ -70,6 +70,16 @@ Registered types discovered in `src/blocks/*.ts`:
 `pybricks_try_except`, `pybricks_var_declare`, `pybricks_var_reporter`,
 `pybricks_var_set`, `pybricks_wait`, `pybricks_while`.
 
+Logic and Math operator reporters added in v2b.2c.e.1 use a different
+prefix: `python_logic_compare`, `python_logic_operation`,
+`python_logic_is_none`, `python_logic_ternary`, `python_math_arithmetic`
+(`src/blocks/operators.ts`).
+
+**Naming policy from v2b.2c.e.1 onward: every new block type uses the
+`python_` prefix.** Existing `pybricks_*` types keep their names —
+renaming them would break the walker, the tests, and the docs. `python_`
+marks the newer operator family and all blocks added after it.
+
 The three motor run methods (`run_target`, `run_angle`,
 `run_until_stalled`) map to the single `pybricks_motor_run` type. The
 multitask mutator container/item and `pybricks_test_fields` are
