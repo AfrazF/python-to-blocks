@@ -32,13 +32,15 @@ function setInputShadow(
   block.getInput(inputName)?.connection?.setShadowState({ type, fields });
 }
 
+// Display labels use math symbols where one exists; the second string is the
+// Python operator the code generator must emit. Never change the second string.
 const COMPARE_OPTIONS: [string, string][] = [
   ["==", "=="],
-  ["!=", "!="],
+  ["≠", "!="],
   ["<", "<"],
   [">", ">"],
-  ["<=", "<="],
-  [">=", ">="],
+  ["≤", "<="],
+  ["≥", ">="],
 ];
 
 const OPERATION_OPTIONS: [string, string][] = [
