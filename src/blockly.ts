@@ -181,7 +181,11 @@ const toolboxXml = {
       contents: [
         { kind: "label", text: "Math" },
         { kind: "block", type: "math_number" },
-                { kind: "block", type: "python_math_arithmetic" },
+        { kind: "block", type: "python_math_arithmetic" },
+        { kind: "block", type: "python_math_unary" },
+        { kind: "block", type: "python_math_binary" },
+        { kind: "block", type: "python_math_max" },
+        { kind: "block", type: "python_math_min" },
 
         { kind: "label", text: "Compare" },
                 { kind: "block", type: "python_logic_compare" },

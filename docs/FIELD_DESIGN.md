@@ -181,6 +181,10 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `python_logic_is_none`             | `OP`        | `is None`              | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_logic_ternary`             | —           | `if` / `else`          | plain text                  | (n/a)       | dark  |          | pybricks-svg |
 | `python_math_arithmetic`           | `OP`        | `+`                    | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
+| `python_math_unary`                | `OP`        | `sin`                  | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
+| `python_math_binary`               | `OP`        | `atan2`                | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
+| `python_math_max`                  | —           | `max`                  | plain text                  | (n/a)       | dark  |          | pybricks-svg |
+| `python_math_min`                  | —           | `min`                  | plain text                  | (n/a)       | dark  |          | pybricks-svg |
 | `python_if`                      | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
 | `python_if_else`                 | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
 | `python_while`                   | `CONDITION` | `True`                 | white-square                | white       | dark  |            | ours         |
