@@ -272,6 +272,7 @@ Pyodide + Pybricks' official Python tools. Combined download ~29 MB, cached afte
 - ⬜ **Step v2d.15** — Preserve open comment bubbles across tab switches. Block IDs regenerate on every render, so tracking which block's bubble was open requires storing the source range and looking up the matching block after re-render. Deferred from v2a.1 polish.
 - ⬜ **Step v2d.17** — Extend Monaco tokenizer with `support.function` and `support.constant` emissions. The existing tokenizer in `src/editor.ts` emits `keyword`, `string`, `number`, `comment`, `identifier`, `function` (after `def`), `type.identifier` (after `class`), `operator`, and `@brackets`. Missing: builtin function names (currently rendered as `identifier`) and ALL_CAPS constants (also `identifier`). Adding these two tokens lets `print` and `NEXT_ICON` look distinct from user identifiers.
 - ⬜ **Step v2d.19** — Toolbox splitter. Add a draggable handle between the toolbox flyout and the Blockly canvas to resize the flyout width.
+- ⬜ **Step v2d.20** — Fix dropdown height. All dropdown rects render at 34px, but reference SVGs specify 29.2px. Requires `src/pybricks.css` padding/line-height adjustment. Found during the v2b.2c.e.1 reference check: all 46 dropdown rects on the canvas measure 34px tall, including long-shipped blocks (`pybricks_hub_light`, `pybricks_drive_configure`), so this is app-wide and pre-existing, not an operators bug. Block height itself matches the reference exactly (42px); only the field rect is too tall.
 
 ---
 
