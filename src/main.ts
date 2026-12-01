@@ -20,6 +20,7 @@ import "./blocks/driveBase";
 import "./blocks/motor";
 import "./blocks/variable";
 import "./blocks/reporters";
+import "./blocks/operators";
 import "./blocks/comment";
 import "./blocks/pass";
 import "./blocks/hardware";
