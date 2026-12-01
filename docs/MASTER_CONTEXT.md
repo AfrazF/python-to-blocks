@@ -85,6 +85,11 @@ The three motor run methods (`run_target`, `run_angle`,
 multitask mutator container/item and `python_test_fields` are
 internal/test registrations, not user-facing toolbox blocks.
 
+**Font:** block text uses `'Helvetica Neue', 'Segoe UI', Helvetica,
+sans-serif` at bold 12pt (matching `blockimg.css`). Windows cannot
+resolve Helvetica Neue; expect ±3px width delta vs reference SVGs on
+Windows. This is a permanent platform limit.
+
 ## The Hard Rules (Crucial)
 
 - **DOM only; no screenshots** for AI verification.
