@@ -39,7 +39,7 @@ Source tags: `(user)` = confirmed by the repo owner from a real screenshot; `(py
   - `print` is Python-functions purple, not Output blue — it is a Python builtin, not a robot action.
   - `hub.display.*` and `hub.light.*` get their own **SPIKE Prime purple** (`#9b6af6`, border `#691ff0`) rather than Output blue, so hub output reads as distinct from robot motion. These are SPIKE Prime's own values, not derived.
   - Pybricks renders the variable name in `set [X] to (56)` as a dropdown listing all variables in scope. Our interim uses a `FieldPillDropdown` populated from the resolved symbol table (v2b.2b.d.5). Full parity with Pybricks' single-chip-with-dropdown approach is v2d.6b.
-- **Known code/doc mismatch (fixed in v2d.1):** the Hardware objects cyan (`#46BAEC`) is defined in `src/theme.ts` but never rendered. Object chips are `pybricks_var_reporter` blocks whose `jsonInit` hardcodes `#ff6680`, and `src/pybricks.css` forces `.pybricks_var_reporter > .blocklyPath { fill: #ff6680 }`. Until v2d.1 lands, chips render pink.
+- **Known code/doc mismatch (fixed in v2d.1):** the Hardware objects cyan (`#46BAEC`) is defined in `src/theme.ts` but never rendered. Object chips are `python_var_reporter` blocks whose `jsonInit` hardcodes `#ff6680`, and `src/pybricks.css` forces `.python_var_reporter > .blocklyPath { fill: #ff6680 }`. Until v2d.1 lands, chips render pink.
 
 ## Value reporters
 
@@ -63,7 +63,7 @@ Notes:
   AND appear as defaults in slots when Python has a literal of that
   type.
 - Variable chips are NOT value reporters yet. The existing
-  `pybricks_var_reporter` block (pink chip, fixed NAME) is out of
+  `python_var_reporter` block (pink chip, fixed NAME) is out of
   spec: Pybricks uses one chip with a dropdown, not one block per
   variable. Full rebuild tracked by v2d.6b. Do not add it to slots
   until then.
@@ -79,7 +79,7 @@ These are places where our blocks differ from real Pybricks Code. Each is tracke
 | Motor direction     | `clockwise` / `counterclockwise` words                                                                  | rotation-direction **icon** in a circular dropdown                                                                                                                              | v2d.1                                                        |
 | DriveBase settings  | `configure [WHAT ▾] to [VALUE]`                                                                         | `{drive base icon} \| (drive base ▾) configure [drive speed ▾] (150) mm/s`                                                                                                      | v2d.6a (name dropdown), v2b.2b (circular slot + unit suffix) |
 | Variable dropdowns  | `input_value` slots holding chips                                                                       | dropdowns listing variables (`left`, `right`, `WHEEL_DIAMETER`, `AXLE_TRACK`)                                                                                                   | v2d.6a                                                       |
-| Variable chit       | one `pybricks_var_reporter` block per variable, fixed `NAME` field                                      | **one** chit with a dropdown listing every variable in scope                                                                                                                    | v2d.6b                                                       |
+| Variable chit       | one `python_var_reporter` block per variable, fixed `NAME` field                                      | **one** chit with a dropdown listing every variable in scope                                                                                                                    | v2d.6b                                                       |
 | Variable declare    | `create variable [NAME] = [VALUE]`, both white fields                                                   | `{variable icon} \| [X] starting at (56)` — name in darker pink, value in a white circular slot                                                                                 | v2b.2b                                                       |
 | Colour field        | `field_input` showing `RED` / `GREEN` text                                                              | `(●)` — circular chit filled with the colour, no text, swatch-grid picker                                                                                                       | v2b.2b                                                       |
 | Logic/Math shape    | Stock Blockly square, blue                                                                              | Pybricks green value reporters, white-pill number inputs, transparent-square operator dropdowns                                                                                 | v2b.2c.e                                                     |

@@ -4,7 +4,7 @@ import { FieldDarkSquare } from "../FieldDarkSquare";
 /**
  * `FieldDarkSquare.fromJson` is the only way a block definition reaches this
  * field, so it is the contract that matters: `pybricks_hub_display_char` and
- * `pybricks_test_fields` rely on the default (dark) shape, and
+ * `python_test_fields` rely on the default (dark) shape, and
  * `pybricks_hub_display_icon` relies on `white: true`.
  *
  * The rendered fill needs an SVG root, which jsdom does not give a field

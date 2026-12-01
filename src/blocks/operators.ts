@@ -15,7 +15,7 @@ import * as Blockly from "blockly";
  * stock `Blockly.FieldDropdown`, not `FieldPillDropdown` — because the operator
  * names the operation rather than selecting a noun.
  *
- * Value slots default to `pybricks_number` (white pill) or `pybricks_boolean`
+ * Value slots default to `python_number` (white pill) or `python_boolean`
  * shadows so a dragged block is usable without further work.
  */
 
@@ -72,8 +72,8 @@ Blockly.Blocks["python_logic_compare"] = {
     this.setOutput(true, "Boolean");
     this.setColour("#21a176");
 
-    setInputShadow(this, "A", "pybricks_number", { NUM: 0 });
-    setInputShadow(this, "B", "pybricks_number", { NUM: 0 });
+    setInputShadow(this, "A", "python_number", { NUM: 0 });
+    setInputShadow(this, "B", "python_number", { NUM: 0 });
   },
 };
 
@@ -90,8 +90,8 @@ Blockly.Blocks["python_logic_operation"] = {
     this.setOutput(true, "Boolean");
     this.setColour("#21a176");
 
-    setInputShadow(this, "A", "pybricks_boolean", { BOOL: "TRUE" });
-    setInputShadow(this, "B", "pybricks_boolean", { BOOL: "TRUE" });
+    setInputShadow(this, "A", "python_boolean", { BOOL: "TRUE" });
+    setInputShadow(this, "B", "python_boolean", { BOOL: "TRUE" });
   },
 };
 
@@ -107,7 +107,7 @@ Blockly.Blocks["python_logic_is_none"] = {
     this.setOutput(true, "Boolean");
     this.setColour("#21a176");
 
-    setInputShadow(this, "A", "pybricks_number", { NUM: 0 });
+    setInputShadow(this, "A", "python_number", { NUM: 0 });
   },
 };
 
@@ -123,9 +123,9 @@ Blockly.Blocks["python_logic_ternary"] = {
     this.setOutput(true, null);
     this.setColour("#21a176");
 
-    setInputShadow(this, "A", "pybricks_boolean", { BOOL: "TRUE" });
-    setInputShadow(this, "B", "pybricks_boolean", { BOOL: "TRUE" });
-    setInputShadow(this, "C", "pybricks_boolean", { BOOL: "TRUE" });
+    setInputShadow(this, "A", "python_boolean", { BOOL: "TRUE" });
+    setInputShadow(this, "B", "python_boolean", { BOOL: "TRUE" });
+    setInputShadow(this, "C", "python_boolean", { BOOL: "TRUE" });
   },
 };
 
@@ -142,7 +142,7 @@ Blockly.Blocks["python_math_arithmetic"] = {
     this.setOutput(true, "Number");
     this.setColour("#59c059");
 
-    setInputShadow(this, "A", "pybricks_number", { NUM: 0 });
-    setInputShadow(this, "B", "pybricks_number", { NUM: 0 });
+    setInputShadow(this, "A", "python_number", { NUM: 0 });
+    setInputShadow(this, "B", "python_number", { NUM: 0 });
   },
 };

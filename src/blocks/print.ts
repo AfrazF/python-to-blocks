@@ -18,7 +18,7 @@ import { FieldQuotedTextInPill } from "../fields/FieldQuotedTextInPill";
  *
  * Colour is Output blue (`#4c97ff`).
  */
-Blockly.Blocks["pybricks_print"] = {
+Blockly.Blocks["python_print"] = {
   init() {
     this.appendDummyInput("PRINT_ROW")
       .appendField("terminal |")

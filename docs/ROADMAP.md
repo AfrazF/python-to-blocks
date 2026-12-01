@@ -2,6 +2,8 @@
 
 **Current version: v1.75.0 (shipped 2026-10-28).** v1.75 is complete — UI polish bridge between v1.5 and v2. Canvas controls (zoom in/out/fit/sound), hide-blocks toggle, dedicated `wait` block, and Material-style morph animations for code / volume / hide-blocks icons. No Docker deploy — tag + GitHub release only.
 
+**Naming policy note (v2b.2c.e.2):** Generic Python blocks were renamed from `pybricks_*` to `python_*` in PR #73. Steps that shipped before #73 cite their original `pybricks_*` names; steps after cite `python_*`. Pybricks-module blocks (hub, motor, drive, color_sensor, wait, colour, multitask) keep the `pybricks_*` prefix.
+
 **Milestones:**
 
 - v1.5 — finish the viewer (control flow, hub blocks) — shipped as v1.5.0
@@ -225,7 +227,7 @@ Full round-trip: any block change produces correct Python, any Python change pro
 - ✅ **Step v2b.2c.d** — Superseded by v2b.2b.d.2. Shipped as a single `pybricks_hub_light` block with `FieldColourPill` enum mode, not two blocks with `field_input`.
 - ⬜ **Step v2b.2c.e** — Rebuild Logic and Math blocks as Pybricks-style value reporters. Replace stock `logic_compare`, `logic_operation`, and `math_number` / `math_arithmetic` (green `#21a176` / `#197959` and `#59c059` / `#439043`) with custom designs. The toolbox already uses `pybricks_boolean` instead of stock `logic_boolean` (added in v2b.2b.e). Add white-pill number inputs (fill `#fff`, stroke parent × 0.75, text-only) and transparent-square operator dropdowns. References: `pybricks_blockLogicCompare_eq.svg`, `pybricks_blockMath_abs.svg`. This is a full block rebuild, not a theme recolour.
 - ✅ **Step v2b.2c.e.1** — Logic and Math Arithmetic reporter blocks (Part 1). `src/blocks/operators.ts` registers `python_logic_compare`, `python_logic_operation`, `python_logic_is_none`, `python_logic_ternary` (Logic green `#21a176`), and `python_math_arithmetic` (Math green `#59c059`). Operator dropdowns are transparent square dropdowns; value slots default to `pybricks_number` / `pybricks_boolean` shadows. Toolbox Operators category updated in `src/blockly.ts` — stock `math_arithmetic`, `logic_compare`, and `logic_operation` are gone. Walker stubs `collectPythonLogicCompare` and `collectPythonMathArithmetic` in `src/walk.ts` are placeholders for v2b.4.
-- ⬜ **Step v2b.2c.f** — Function call value reporter. Extend `pybricks_call` with an `output` connection so a call to a value-returning function can plug into slots. Walker distinguishes statement calls from expression calls by parse tree position. Reference: Pybricks' value-shaped call blocks.
+- ⬜ **Step v2b.2c.f** — Function call value reporter. Extend `python_call` with an `output` connection so a call to a value-returning function can plug into slots. Walker distinguishes statement calls from expression calls by parse tree position. Reference: Pybricks' value-shaped call blocks.
 - ⬜ **Step v2b.2c.g** — Method call value reporter. Same shape as v2b.2c.f but for `obj.method()` expressions that return values (`hub.buttons.pressed()`, `sensor.color()`, etc.). Currently these fall to raw or statement-only blocks.
 - ⬜ **Step v2b.3** — Block drag, connect, delete, undo/redo. Basic gesture editing working end-to-end.
 - ⬜ **Step v2b.4** — Python generator: blocks → Python, exact output, verified against all fixtures byte-for-byte

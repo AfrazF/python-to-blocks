@@ -4,17 +4,17 @@ import { getFieldColours } from "../fields/colourUtils";
 /**
  * Value reporter blocks (Step v2b.2b.e).
  *
- * pybricks_number — shadow-only white pill. No toolbox entry.
+ * python_number — shadow-only white pill. No toolbox entry.
  *   Colour #fff so fill is white. Zelos PathObject.applyColour derives
  *   shadow stroke from parent.getColourTertiary() — no renderer patch needed.
  *
- * pybricks_number_unit — unit-aware numeric shadow for migrated value slots.
+ * python_number_unit — unit-aware numeric shadow for migrated value slots.
  *   The number is the existing editable white pill; the unit travels in
  *   extraState so it is restored when a connected reporter is removed.
  *
- * pybricks_string — Data green (#00cc99). Toolbox: Operators → Text.
+ * python_string — Data green (#00cc99). Toolbox: Operators → Text.
  *
- * pybricks_boolean — Logic green (#21a176). Toolbox: Operators → Logic.
+ * python_boolean — Logic green (#21a176). Toolbox: Operators → Logic.
  *   Replaces stock logic_boolean in the toolbox.
  */
 
@@ -97,7 +97,7 @@ class UnitNumberField extends Blockly.FieldNumber {
   }
 }
 
-Blockly.Blocks["pybricks_number"] = {
+Blockly.Blocks["python_number"] = {
   init() {
     this.appendDummyInput().appendField(new CenteredNumberField(0), "NUM");
     this.setOutput(true, "Number");
@@ -112,7 +112,7 @@ Blockly.Blocks["pybricks_number"] = {
 
 type NumberUnitBlock = Blockly.Block & { unit: string };
 
-Blockly.Blocks["pybricks_number_unit"] = {
+Blockly.Blocks["python_number_unit"] = {
   init() {
     (this as NumberUnitBlock).unit = "";
     this.appendDummyInput()
@@ -142,10 +142,10 @@ Blockly.Blocks["pybricks_number_unit"] = {
   },
 };
 
-Blockly.Blocks["pybricks_string"] = {
+Blockly.Blocks["python_string"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_string",
+      type: "python_string",
       message0: "%1",
       args0: [{ type: "field_input", name: "TEXT", text: "" }],
       output: "String",
@@ -154,10 +154,10 @@ Blockly.Blocks["pybricks_string"] = {
   },
 };
 
-Blockly.Blocks["pybricks_boolean"] = {
+Blockly.Blocks["python_boolean"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_boolean",
+      type: "python_boolean",
       message0: "%1",
       args0: [
         {

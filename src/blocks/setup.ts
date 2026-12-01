@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_setup"] = {
+Blockly.Blocks["python_setup"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_setup",
+      type: "python_setup",
       message0: "set up",
       nextStatement: null,
       colour: "#ffbf00",

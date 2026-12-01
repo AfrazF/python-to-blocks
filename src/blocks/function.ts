@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_function"] = {
+Blockly.Blocks["python_function"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_function",
+      type: "python_function",
       message0: "function %1(%2)",
       args0: [
         { type: "field_input", name: "NAME", text: "normal" },

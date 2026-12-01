@@ -1,9 +1,9 @@
 import * as Blockly from "blockly";
 
-Blockly.Blocks["pybricks_if"] = {
+Blockly.Blocks["python_if"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_if",
+      type: "python_if",
       message0: "if %1 then",
       args0: [{ type: "field_input", name: "CONDITION", text: "True" }],
       message1: "%1",
@@ -15,10 +15,10 @@ Blockly.Blocks["pybricks_if"] = {
   },
 };
 
-Blockly.Blocks["pybricks_if_else"] = {
+Blockly.Blocks["python_if_else"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_if_else",
+      type: "python_if_else",
       message0: "if %1 then",
       args0: [{ type: "field_input", name: "CONDITION", text: "True" }],
       message1: "%1",

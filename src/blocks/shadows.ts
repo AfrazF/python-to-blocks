@@ -5,7 +5,7 @@ export function numberUnitShadow(
   value: number | string = 0,
 ): Blockly.serialization.blocks.State {
   return {
-    type: "pybricks_number_unit",
+    type: "python_number_unit",
     fields: { NUM: value },
     extraState: { unit },
   };
@@ -34,9 +34,9 @@ export function updateNumberUnitShadow(
 
   const state = connection.getShadowState(true);
   const number =
-    state?.type === "pybricks_number_unit" &&
+    state?.type === "python_number_unit" &&
     typeof state.fields?.NUM === "number" ||
-    state?.type === "pybricks_number_unit" &&
+    state?.type === "python_number_unit" &&
     typeof state.fields?.NUM === "string"
       ? state.fields.NUM
       : 0;

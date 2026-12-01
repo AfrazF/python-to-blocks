@@ -17,7 +17,7 @@ import { FieldPillDropdown } from "../fields/FieldPillDropdown";
  * is a free-text dark square; `var_set` SELECTS an existing variable, so it is
  * a pill dropdown listing every variable resolved for the file.
  *
- * VALUE is an `input_value` slot whose default shadow is `pybricks_number`
+ * VALUE is an `input_value` slot whose default shadow is `python_number`
  * (a white pill). Any reporter can be dropped onto it.
  */
 
@@ -30,7 +30,7 @@ import { FieldPillDropdown } from "../fields/FieldPillDropdown";
 const variablePlaceholder: [string, string][] = [["variable", "variable"]];
 
 /**
- * Shared extra-state plumbing for `pybricks_var_set`.
+ * Shared extra-state plumbing for `python_var_set`.
  *
  * The NAME field is a pill dropdown whose options are the variables resolved
  * for the current file. Parsed blocks get them from the walker's `extraState`;
@@ -65,15 +65,15 @@ function variableExtraState(block: Blockly.Block): {
  */
 function setValueShadow(block: Blockly.Block): void {
   block.getInput("VALUE")?.connection?.setShadowState({
-    type: "pybricks_number",
+    type: "python_number",
     fields: { NUM: 0 },
   });
 }
 
-Blockly.Blocks["pybricks_var_reporter"] = {
+Blockly.Blocks["python_var_reporter"] = {
   init() {
     this.jsonInit({
-      type: "pybricks_var_reporter",
+      type: "python_var_reporter",
       message0: "%1",
       args0: [{ type: "field_input", name: "NAME", text: "" }],
       output: null,
@@ -82,7 +82,7 @@ Blockly.Blocks["pybricks_var_reporter"] = {
   },
 };
 
-Blockly.Blocks["pybricks_var_declare"] = {
+Blockly.Blocks["python_var_declare"] = {
   init() {
     this.appendDummyInput("VAR_ROW")
       .appendField("variable |")
@@ -99,7 +99,7 @@ Blockly.Blocks["pybricks_var_declare"] = {
   },
 };
 
-Blockly.Blocks["pybricks_var_set"] = {
+Blockly.Blocks["python_var_set"] = {
   init() {
     this.appendDummyInput("VAR_ROW")
       .appendField("variable |")

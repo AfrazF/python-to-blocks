@@ -170,50 +170,50 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `pybricks_color_sensor_color`      | `METHOD`    | `color` / `hsv`        | transparent-square-dropdown | transparent | dark  |            | pybricks-svg |
 | `pybricks_color_sensor_reflection` | `SENSOR`    | `line_left`            | pill-dropdown               | darker      | white |            | pybricks-svg |
 | `pybricks_color_sensor_ambient`    | `SENSOR`    | `line_left`            | pill-dropdown               | darker      | white |            | pybricks-svg |
-| `pybricks_var_reporter`            | `NAME`      | `WHEEL_DIAMETER`       | field-input                 | default     | default |          | ours         |
-| `pybricks_var_declare`             | `NAME`      | `X`                    | dark-square                 | darker      | white |            | pybricks-svg |
-| `pybricks_var_set`                 | `NAME`      | `X`                    | pill-dropdown               | darker      | white |            | pybricks-svg |
-| `pybricks_number`                  | `NUM`       | `56`                   | white-in-pill (shadow)      | white       | dark  |            | ours         |
-| `pybricks_string`                  | `TEXT`      | `hi`                   | field-input                 | default     | default |          | ours         |
-| `pybricks_boolean`                 | `BOOL`      | `TRUE`                 | field-dropdown              | default     | default |          | ours         |
+| `python_var_reporter`            | `NAME`      | `WHEEL_DIAMETER`       | field-input                 | default     | default |          | ours         |
+| `python_var_declare`             | `NAME`      | `X`                    | dark-square                 | darker      | white |            | pybricks-svg |
+| `python_var_set`                 | `NAME`      | `X`                    | pill-dropdown               | darker      | white |            | pybricks-svg |
+| `python_number`                  | `NUM`       | `56`                   | white-in-pill (shadow)      | white       | dark  |            | ours         |
+| `python_string`                  | `TEXT`      | `hi`                   | field-input                 | default     | default |          | ours         |
+| `python_boolean`                 | `BOOL`      | `TRUE`                 | field-dropdown              | default     | default |          | ours         |
 | `python_logic_compare`             | `OP`        | `==`                   | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_logic_operation`           | `OP`        | `and`                  | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_logic_is_none`             | `OP`        | `is None`              | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_logic_ternary`             | —           | `if` / `else`          | plain text                  | (n/a)       | dark  |          | pybricks-svg |
 | `python_math_arithmetic`           | `OP`        | `+`                    | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
-| `pybricks_if`                      | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
-| `pybricks_if_else`                 | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
-| `pybricks_while`                   | `CONDITION` | `True`                 | white-square                | white       | dark  |            | ours         |
-| `pybricks_for`                     | `LOOP_VAR`  | `i`                    | white-square                | white       | dark  |            | ours         |
-| `pybricks_for`                     | `ITERABLE`  | `missions`             | white-square                | white       | dark  |            | ours         |
-| `pybricks_try_except`              | `EXCEPTION` | `Exception`            | white-square                | white       | dark  |            | ours         |
-| `pybricks_try_except`              | `AS_NAME`   | `e`                    | white-square                | white       | dark  |            | user         |
-| `pybricks_return`                  | `VALUE`     | `i, ATTACHMENTS[i][1]` | white-square                | white       | dark  |            | ours         |
-| `pybricks_raise`                   | `VALUE`     | `Exception`            | white-square                | white       | dark  |            | ours         |
-| `pybricks_task`                    | `NAME`      | `run1`                 | white-square                | white       | dark  |            | ours         |
-| `pybricks_task`                    | `PARAMS`    | `a, b`                 | white-square                | white       | dark  |            | ours         |
-| `pybricks_function`                | `NAME`      | `normal`               | white-square                | white       | dark  |            | ours         |
-| `pybricks_function`                | `PARAMS`    | `speed`                | white-square                | white       | dark  |            | ours         |
+| `python_if`                      | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
+| `python_if_else`                 | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
+| `python_while`                   | `CONDITION` | `True`                 | white-square                | white       | dark  |            | ours         |
+| `python_for`                     | `LOOP_VAR`  | `i`                    | white-square                | white       | dark  |            | ours         |
+| `python_for`                     | `ITERABLE`  | `missions`             | white-square                | white       | dark  |            | ours         |
+| `python_try_except`              | `EXCEPTION` | `Exception`            | white-square                | white       | dark  |            | ours         |
+| `python_try_except`              | `AS_NAME`   | `e`                    | white-square                | white       | dark  |            | user         |
+| `python_return`                  | `VALUE`     | `i, ATTACHMENTS[i][1]` | white-square                | white       | dark  |            | ours         |
+| `python_raise`                   | `VALUE`     | `Exception`            | white-square                | white       | dark  |            | ours         |
+| `python_task`                    | `NAME`      | `run1`                 | white-square                | white       | dark  |            | ours         |
+| `python_task`                    | `PARAMS`    | `a, b`                 | white-square                | white       | dark  |            | ours         |
+| `python_function`                | `NAME`      | `normal`               | white-square                | white       | dark  |            | ours         |
+| `python_function`                | `PARAMS`    | `speed`                | white-square                | white       | dark  |            | ours         |
 | `pybricks_multitask`               | `MODE`      | `race=True`            | field-dropdown              | default     | default |          | ours         |
-| `pybricks_call`                    | `ARGS`      | `20`                   | white-square                | white       | dark  |            | ours         |
-| `pybricks_method_call`             | `ARGS`      | `20`                   | white-square                | white       | dark  |            | ours         |
-| `pybricks_wait`                    | `TIME`      | `20`                   | white-in-pill               | darker      | white | `ms`       | pybricks-svg |
-| `pybricks_print`                   | `TEXT`      | `"hello"`              | quoted-text-in-pill         | darker      | dark  | `“` / `”`  | pybricks-svg |
-| `pybricks_import`                  | `MODULE`    | `pybricks.tools`       | white-square                | white       | dark  |            | ours         |
-| `pybricks_import`                  | `NAME`      | `wait`                 | white-square                | white       | dark  |            | ours         |
-| `pybricks_import_as`               | `MODULE`    | `robot`                | white-square                | white       | dark  |            | ours         |
-| `pybricks_import_as`               | `NAME`      | `attachment1`          | white-square                | white       | dark  |            | ours         |
-| `pybricks_import_as`               | `ALIAS`     | `attachment_a`         | white-square                | white       | dark  |            | ours         |
-| `pybricks_comment`                 | `TEXT`      | `# note`               | multiline-input             | default     | default |          | ours         |
-| `pybricks_raw_code`                | `CODE`      | `ATTACHMENTS = [`      | white-square                | white       | dark  |            | ours         |
+| `python_call`                    | `ARGS`      | `20`                   | white-square                | white       | dark  |            | ours         |
+| `python_method_call`             | `ARGS`      | `20`                   | white-square                | white       | dark  |            | ours         |
+| `python_wait`                    | `TIME`      | `20`                   | white-in-pill               | darker      | white | `ms`       | pybricks-svg |
+| `python_print`                   | `TEXT`      | `"hello"`              | quoted-text-in-pill         | darker      | dark  | `“` / `”`  | pybricks-svg |
+| `python_import`                  | `MODULE`    | `pybricks.tools`       | white-square                | white       | dark  |            | ours         |
+| `python_import`                  | `NAME`      | `wait`                 | white-square                | white       | dark  |            | ours         |
+| `python_import_as`               | `MODULE`    | `robot`                | white-square                | white       | dark  |            | ours         |
+| `python_import_as`               | `NAME`      | `attachment1`          | white-square                | white       | dark  |            | ours         |
+| `python_import_as`               | `ALIAS`     | `attachment_a`         | white-square                | white       | dark  |            | ours         |
+| `python_comment`                 | `TEXT`      | `# note`               | multiline-input             | default     | default |          | ours         |
+| `python_raw_code`                | `CODE`      | `ATTACHMENTS = [`      | white-square                | white       | dark  |            | ours         |
 
-`field_label` fields (`pybricks_call.NAME`, `pybricks_method_call.OBJ` / `METHOD`) are static text, not editable fields, so they have no row.
+`field_label` fields (`python_call.NAME`, `python_method_call.OBJ` / `METHOD`) are static text, not editable fields, so they have no row.
 
-The `VALUE` positions on `pybricks_var_declare` and `pybricks_var_set` are
+The `VALUE` positions on `python_var_declare` and `python_var_set` are
 value inputs, not fields, so they are not listed as fields in this table. Each
-gets a `pybricks_number` shadow by default.
+gets a `python_number` shadow by default.
 
-`pybricks_wait`'s `TIME` field is currently a `FieldWhiteInPill` with the `ms`
+`python_wait`'s `TIME` field is currently a `FieldWhiteInPill` with the `ms`
 suffix (v2b.2b.d.4), matching
 `docs/pybricks-blocks/flow/pybricks_blockWaitTime.svg`: the number sits in a
 white square inside a darker pill, with `ms` as white text to its right, still
@@ -222,16 +222,16 @@ numeric fields to value slots; `FieldWhiteInPill` itself stays frozen. The
 leading icon and divider are text placeholders (`wait |`) until v2d.1 ships
 real block icons.
 
-`pybricks_print`'s `TEXT` field is `FieldQuotedTextInPill`, a separate class
+`python_print`'s `TEXT` field is `FieldQuotedTextInPill`, a separate class
 from `FieldWhiteInPill`. The quotes are part of the field's render, not
 configurable prefix/suffix text, and the stored value is the raw string with no
 quotes. The quotes render around the field unconditionally, so `print(x)` and
 `print("x")` look identical on the block; the v2b.4 generator must disambiguate
 from the resolved table or a heuristic.
 
-`pybricks_number`, `pybricks_string`, and `pybricks_boolean` are the three value reporters added in **v2b.2b.e**. `pybricks_number`'s fill is `#fff` (pure white, not block × 0.85) because it is a shadow inside a parent block. Its stroke derives from the parent block (× 0.75) via the renderer patch added in v2b.2b.e.
+`python_number`, `python_string`, and `python_boolean` are the three value reporters added in **v2b.2b.e**. `python_number`'s fill is `#fff` (pure white, not block × 0.85) because it is a shadow inside a parent block. Its stroke derives from the parent block (× 0.75) via the renderer patch added in v2b.2b.e.
 
-`pybricks_comment.TEXT` is a multiline input whose displayed text wraps at
+`python_comment.TEXT` is a multiline input whose displayed text wraps at
 word boundaries; the comment remains one string in one block.
 
 ## Not yet implemented
@@ -239,7 +239,7 @@ word boundaries; the comment remains one string in one block.
 BLOCK_DESIGN.md and the roadmap name blocks that no file registers today. No rows exist for these — their fields are unknown until the block lands.
 
 - `hub.light.on(Color(270))` (the `Color(...)` constructor) and
-  `hub.light.on(<variable>)` — both fall through to `pybricks_raw_code` until
+  `hub.light.on(<variable>)` — both fall through to `python_raw_code` until
   v2e. `pybricks_hub_light` itself ships in v2b.2b.d.2.
 - `pybricks_hub_display_text` / `.image` — v2e.7.
 - `pybricks_pid` — v2e.1.
@@ -250,7 +250,7 @@ BLOCK_DESIGN.md and the roadmap name blocks that no file registers today. No row
 - The custom field classes and their current call sites are shipped; do not
   recreate or reshape shared field classes when migrating a specific block.
 - v2b.2b.e migrated variable declaration and assignment values to
-  `input_value` slots with `pybricks_number` shadows.
+  `input_value` slots with `python_number` shadows.
 - v2b.2b.e.1 is the next migration: `wait.TIME`, `drive_move.AMOUNT`,
   `drive_reset.DISTANCE` / `ANGLE`, `drive_configure.VALUE`,
   `motor_run.SPEED` / `VALUE` / `DUTY`, and `motor_reset_angle.VALUE`.

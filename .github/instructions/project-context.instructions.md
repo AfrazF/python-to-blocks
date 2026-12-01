@@ -27,7 +27,7 @@ Editing is gated behind `?editable=1`. **The default on `main` is read-only, alw
 | Monaco imported **only** via `monaco-editor/editor/editor.api.js`                      | Workers break the single-file build               |
 | Block colours come from each block's own definition, never the theme                   | `AGENTS.md` rule                                  |
 | Every block type must be imported for side effects in `src/main.ts`                    | Otherwise `Unknown block type` at render          |
-| `pybricks_setup` hat is skipped in both sync directions                                | It spans the whole file; highlighting it is noise |
+| `python_setup` hat is skipped in both sync directions                                | It spans the whole file; highlighting it is noise |
 | Source ranges are plain block properties (`sourceStart`/`sourceEnd`), not `extraState` | Read by both sync directions                      |
 | No block icons before v2d.1                                                            | v2b ships text placeholders                       |
 | No screenshots as AI verification                                                      | DOM assertions only                               |
@@ -117,10 +117,10 @@ hub · motor_setup · drivebase_setup · drive_move · drive_reset · drive_use_
 motor_reset_angle · motor_stop · for · while · if / if_else · try_except · return · raise ·
 hub_display_icon / \_char / \_number / \_off · wait · print · hub_light ·
 color_sensor_setup · color_sensor_color / \_reflection / \_ambient · colour ·
-`pybricks_number` (shadow reporter) · `pybricks_string` · `pybricks_boolean`.
+`python_number` (shadow reporter) · `python_string` · `python_boolean`.
 
 Internal/test registrations also include the multitask mutator container/item and
-`pybricks_test_fields`.
+`python_test_fields`.
 
 **Toolbox** uses `kind: "label"` sub-headers inside categories — never a new top-level category for
 one block.
@@ -130,13 +130,13 @@ one block.
 - Dispatch order matters. Three-level members (`hub.light.on`, `hub.display.icon`) are checked
   **before** two-level DriveBase/Motor dispatch. First match wins.
 - Multi-level member reads have dedicated helpers (`readMember`, `readCallExpression`).
-- Anything unrecognised becomes `pybricks_raw_code` — never dropped.
+- Anything unrecognised becomes `python_raw_code` — never dropped.
 - `collectWaitCall` has a numeric gate; non-numeric falls back to the await wrapper.
-- `collectPrintCall` accepts one positional arg; **multi-arg falls through to `pybricks_call`**,
+- `collectPrintCall` accepts one positional arg; **multi-arg falls through to `python_call`**,
   not raw — `run.py` contains `print("Mission error:", e)`.
 - `collectVariableBlock` maps literal RHS values (`Number` / `String` / `Boolean`) to value
   reporter descriptors; a non-literal RHS (identifier, call, expression) falls to raw code.
-- Value children (`pybricks_number`, `pybricks_string`, `pybricks_boolean`) are connected via
+- Value children (`python_number`, `python_string`, `python_boolean`) are connected via
   `descriptor.inputs` and materialised by `materializeInputs`. `setShadow(true)` is called on
   each connected value child so Zelos uses compressed shadow geometry (`r=16/h=32`).
 - `collectColorSensorRead` handles the variable form only; `hub.port.X.device.*` is deferred to v2e.
@@ -227,8 +227,8 @@ Post-merge, Kiro Crew opens a separate `chore/docs-<step>` branch, updates ROADM
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
 | Variable default slot = **new white-pill number shadow**, not `math_number`; shadow-only, no toolbox entry                                       | v2b.2b.e                     |
 | String reporter = Data green `#00cc99`, toolbox Operators → Text                                                                                 | v2b.2b.e                     |
-| Boolean reporter = Logic green `#21a176`, toolbox Operators → Logic; the toolbox uses `pybricks_boolean` and does not list stock `logic_boolean` | v2b.2b.e                     |
-| `pybricks_var_reporter` is **out of spec** (fixed NAME, forced pink). Not wired into slots. Rebuild = v2d.6b                                     | v2d.6b                       |
+| Boolean reporter = Logic green `#21a176`, toolbox Operators → Logic; the toolbox uses `python_boolean` and does not list stock `logic_boolean` | v2b.2b.e                     |
+| `python_var_reporter` is **out of spec** (fixed NAME, forced pink). Not wired into slots. Rebuild = v2d.6b                                     | v2d.6b                       |
 | Import MODULE/NAME pill dropdowns (a static table would be hardcoded) → **v3**                                                                   | v3                           |
 | Block icons, real SVG quotes, real separators → **v2d.1**                                                                                        | v2d.1                        |
 | `hub.port.X.device.*` reads and the `detectable_colors` setter → **v2e**                                                                         | v2e                          |
