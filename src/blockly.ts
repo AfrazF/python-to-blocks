@@ -181,14 +181,16 @@ const toolboxXml = {
       contents: [
         { kind: "label", text: "Math" },
         { kind: "block", type: "math_number" },
-        { kind: "block", type: "math_arithmetic" },
+                { kind: "block", type: "python_math_arithmetic" },
 
         { kind: "label", text: "Compare" },
-        { kind: "block", type: "logic_compare" },
+                { kind: "block", type: "python_logic_compare" },
 
         { kind: "label", text: "Logic" },
         { kind: "block", type: "pybricks_boolean" },
-        { kind: "block", type: "logic_operation" },
+                { kind: "block", type: "python_logic_operation" },
+                { kind: "block", type: "python_logic_is_none" },
+                { kind: "block", type: "python_logic_ternary" },
 
         { kind: "label", text: "Text" },
         { kind: "block", type: "pybricks_string" },

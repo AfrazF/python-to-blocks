@@ -176,6 +176,11 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `pybricks_number`                  | `NUM`       | `56`                   | white-in-pill (shadow)      | white       | dark  |            | ours         |
 | `pybricks_string`                  | `TEXT`      | `hi`                   | field-input                 | default     | default |          | ours         |
 | `pybricks_boolean`                 | `BOOL`      | `TRUE`                 | field-dropdown              | default     | default |          | ours         |
+| `python_logic_compare`             | `OP`        | `==`                   | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
+| `python_logic_operation`           | `OP`        | `and`                  | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
+| `python_logic_is_none`             | `OP`        | `is None`              | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
+| `python_logic_ternary`             | —           | `if` / `else`          | plain text                  | (n/a)       | dark  |          | pybricks-svg |
+| `python_math_arithmetic`           | `OP`        | `+`                    | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `pybricks_if`                      | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
 | `pybricks_if_else`                 | `CONDITION` | `i > 0`                | white-square                | white       | dark  |            | ours         |
 | `pybricks_while`                   | `CONDITION` | `True`                 | white-square                | white       | dark  |            | ours         |

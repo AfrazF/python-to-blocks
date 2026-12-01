@@ -112,6 +112,35 @@ function rawDescriptor(source: string, node: ParseNode): BlockDescriptor {
 }
 
 /**
+ * Logic and Math reporter walker stubs (Step v2b.2c.e.1).
+ *
+ * The blocks are registered and available from the toolbox; wiring these into
+ * `collectExpression` is v2b.4 work. Returning `undefined` keeps the descriptors
+ * out of the collected body without changing current fixture output.
+ */
+export function collectPythonLogicCompare(
+  source: string,
+  expression: ParseNode,
+  resolved: ResolvedTable,
+): BlockDescriptor | undefined {
+  void source;
+  void expression;
+  void resolved;
+  return undefined;
+}
+
+export function collectPythonMathArithmetic(
+  source: string,
+  expression: ParseNode,
+  resolved: ResolvedTable,
+): BlockDescriptor | undefined {
+  void source;
+  void expression;
+  void resolved;
+  return undefined;
+}
+
+/**
  * Builds the reporter descriptor for a variable's right-hand side.
  *
  * Only literals get a reporter block: numbers become `pybricks_number`,
