@@ -52,23 +52,23 @@ guides work but does not override them.
 
 Registered types discovered in `src/blocks/*.ts`:
 
-`pybricks_await`, `pybricks_boolean`, `pybricks_call`,
+`python_await`, `python_boolean`, `python_call`,
 `pybricks_color_sensor_ambient`, `pybricks_color_sensor_color`,
 `pybricks_color_sensor_reflection`, `pybricks_color_sensor_setup`,
-`pybricks_colour`, `pybricks_comment`, `pybricks_drive_configure`,
+`pybricks_colour`, `python_comment`, `pybricks_drive_configure`,
 `pybricks_drive_move`, `pybricks_drive_reset`, `pybricks_drive_use_gyro`,
-`pybricks_drivebase_setup`, `pybricks_for`, `pybricks_function`,
+`pybricks_drivebase_setup`, `python_for`, `python_function`,
 `pybricks_hub`, `pybricks_hub_display_char`, `pybricks_hub_display_icon`,
 `pybricks_hub_display_number`, `pybricks_hub_display_off`,
-`pybricks_hub_light`, `pybricks_if`, `pybricks_if_else`, `pybricks_import`,
-`pybricks_import_as`, `pybricks_method_call`, `pybricks_motor_reset_angle`,
+`pybricks_hub_light`, `python_if`, `python_if_else`, `python_import`,
+`python_import_as`, `python_method_call`, `pybricks_motor_reset_angle`,
 `pybricks_motor_run`, `pybricks_motor_setup`, `pybricks_motor_stop`,
 `pybricks_multitask`, `pybricks_multitask_mutator_container`,
-`pybricks_multitask_mutator_item`, `pybricks_number`, `pybricks_pass`,
-`pybricks_print`, `pybricks_raise`, `pybricks_raw_code`, `pybricks_return`,
-`pybricks_setup`, `pybricks_string`, `pybricks_task`, `pybricks_test_fields`,
-`pybricks_try_except`, `pybricks_var_declare`, `pybricks_var_reporter`,
-`pybricks_var_set`, `pybricks_wait`, `pybricks_while`.
+`pybricks_multitask_mutator_item`, `python_number`, `python_pass`,
+`python_print`, `python_raise`, `python_raw_code`, `python_return`,
+`python_setup`, `python_string`, `python_task`, `python_test_fields`,
+`python_try_except`, `python_var_declare`, `python_var_reporter`,
+`python_var_set`, `python_wait`, `python_while`.
 
 Logic and Math operator reporters added in v2b.2c.e.1 use a different
 prefix: `python_logic_compare`, `python_logic_operation`,
@@ -82,7 +82,7 @@ marks the newer operator family and all blocks added after it.
 
 The three motor run methods (`run_target`, `run_angle`,
 `run_until_stalled`) map to the single `pybricks_motor_run` type. The
-multitask mutator container/item and `pybricks_test_fields` are
+multitask mutator container/item and `python_test_fields` are
 internal/test registrations, not user-facing toolbox blocks.
 
 ## The Hard Rules (Crucial)
@@ -94,7 +94,7 @@ internal/test registrations, not user-facing toolbox blocks.
 - **Read-only is the default.** Editing is enabled only with `?editable=1`.
 - **Never lower acceptance baselines.** Record an honest increase with its
   reason; never adjust a limit to hide a regression.
-- Preserve unmapped Python as `pybricks_raw_code`; do not silently drop it.
+- Preserve unmapped Python as `python_raw_code`; do not silently drop it.
 - Keep Monaco on its API-only entry point and keep the production build
   single-file.
 - Source ranges remain direct block properties, not `extraState`.
@@ -122,7 +122,7 @@ instead of trusting success reports.
   changed region with the filename above it.
 - **You are the memory.** The human has been burned by agents that "fix" verified code.
   Prevent that with gates, not optimism.
-- **Plain language for the human.** Say "the set-variable block", not `pybricks_var_set`.
+- **Plain language for the human.** Say "the set-variable block", not `python_var_set`.
   Internal names belong inside prompt bodies only.
 - **Assume nothing.** If there is no pasted report or verified file content, the work has
   not landed.
