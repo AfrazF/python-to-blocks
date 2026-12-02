@@ -186,6 +186,7 @@ const toolboxXml = {
         { kind: "block", type: "python_math_binary" },
         { kind: "block", type: "python_math_max" },
         { kind: "block", type: "python_math_min" },
+        { kind: "block", type: "python_randint" },
 
         { kind: "label", text: "Compare" },
                 { kind: "block", type: "python_logic_compare" },
@@ -200,6 +201,14 @@ const toolboxXml = {
         { kind: "label", text: "Text" },
         { kind: "block", type: "python_string" },
         { kind: "label", text: "Lists" },
+        { kind: "block", type: "python_list_create" },
+        { kind: "block", type: "python_list_get" },
+        { kind: "block", type: "python_list_set" },
+        { kind: "block", type: "python_list_length" },
+        { kind: "block", type: "python_list_mutate" },
+        { kind: "block", type: "python_list_unpack" },
+        { kind: "block", type: "python_range" },
+        { kind: "block", type: "python_range_opts" },
       ],
     },
     {
