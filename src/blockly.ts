@@ -206,7 +206,6 @@ const toolboxXml = {
         { kind: "block", type: "python_list_set" },
         { kind: "block", type: "python_list_length" },
         { kind: "block", type: "python_list_mutate" },
-        { kind: "block", type: "python_list_unpack" },
         { kind: "block", type: "python_range" },
         { kind: "block", type: "python_range_opts" },
       ],

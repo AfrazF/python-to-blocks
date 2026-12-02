@@ -191,7 +191,6 @@ Source: `pybricks-svg`, `user`, `derived`, `ours`.
 | `python_list_set`                  | `OP`        | `#` / `first`          | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
 | `python_list_length`               | —           | `length of`            | plain text                  | (n/a)       | dark  |          | pybricks-svg |
 | `python_list_mutate`               | `OP`        | `append` / `insert`    | transparent-square-dropdown | transparent | dark  |          | pybricks-svg |
-| `python_list_unpack`               | —           | `unpack` / `to data`   | plain text                  | (n/a)       | dark  |          | pybricks-svg |
 | `python_range`                     | —           | `range`                | plain text                  | (n/a)       | dark  |          | pybricks-svg |
 | `python_range_opts`                | —           | `range from` / `to`    | plain text                  | (n/a)       | dark  |          | pybricks-svg |
 | `python_randint`                   | —           | `random from` / `to`   | plain text                  | (n/a)       | dark  |          | pybricks-svg |

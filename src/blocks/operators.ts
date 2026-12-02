@@ -594,21 +594,8 @@ Blockly.Blocks["python_list_mutate"] = {
   },
 };
 
-Blockly.Blocks["python_list_unpack"] = {
-  init() {
-    // Reference `pybricks_blockListUnpack.svg`: `list | unpack [list] to data`.
-    this.appendDummyInput("HEAD_ROW")
-      .appendField("list |")
-      .appendField("unpack");
-    this.appendValueInput("LIST");
-    this.appendDummyInput().appendField("to data");
 
-    this.setInputsInline(true);
-    this.setPreviousStatement(true, null);
-    this.setNextStatement(true, null);
-    this.setColour(LIST_COLOUR);
-  },
-};
+
 // ---------------------------------------------------------------------------
 // Range and random (Step v2b.2c.e.4)
 //
